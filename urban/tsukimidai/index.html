@@ -1,0 +1,368 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>月見台駅 ｜ 站城一体三维模型</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff;font:14px "Microsoft Yahei",sans-serif;background:#abc4d7}canvas{width:100vw;height:100dvh;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+header,aside,nav,article{position:fixed;background:#102433eb;box-shadow:0 6px 24px #13273736;border:1px solid #ffffff28;border-radius:12px;backdrop-filter:blur(14px)}
+header{left:22px;top:22px;padding:15px 19px;display:flex;gap:14px;align-items:center}b{font-size:23px;letter-spacing:3px}small{display:block;font:bold 10px Arial;letter-spacing:2px;color:#b6cbd6;margin-top:5px}i{font:700 20px Arial;border:3px solid #61d4bd;border-radius:50%;width:44px;height:44px;display:grid;place-items:center}
+aside{top:22px;right:22px;display:grid;padding:5px}button{color:inherit;font:inherit;background:none;border:0;border-radius:7px;padding:11px 16px;cursor:pointer;white-space:nowrap}button:hover{background:#ffffff20}button.on{background:#91e4cc;color:#102433;font-weight:bold}nav{display:flex;bottom:26px;left:50%;transform:translateX(-50%);padding:6px;max-width:96%;overflow:auto;gap:3px}article{bottom:102px;left:22px;padding:15px 18px;width:min(355px,92%);line-height:1.8;font-size:13px;color:#deebee}strong{font-size:16px;color:white}em{font: bold 13px Arial;color:#91e4cc;margin-right:10px}#note{margin:5px 0}footer{font-size:11px;color:#b7c9d5}
+@media(max-width:720px){header{left:9px;top:9px;padding:10px;gap:7px}aside{right:9px;top:9px}button{padding:9px;font-size:12px}article{left:10px;bottom:74px;padding:10px 13px}nav{bottom:10px}b{font-size:18px}small{letter-spacing:1px}i{width:35px;height:35px;font-size:15px}footer{display:none}}
+/* Fallback uses the same viewpoint descriptions as the model. */
+.back{display:grid;place-items:center;min-width:34px;min-height:40px;text-decoration:none;color:inherit;font:24px Arial}
+#guide{max-width:890px;margin:auto;padding:0 5% 48px;line-height:1.75;color:#202321}
+#guide img{width:100%;display:block;margin:24px 0 12px}
+#guide h2{margin:24px 0 0;font-size:18px}
+#guide p{margin:3px 0}
+body.static{background:#f7f7f4;overflow:auto}
+.static canvas,.static aside,.static nav,.static article{display:none}
+.static header{position:static;width:fit-content;margin:16px auto;background:#202321}
+@media(max-width:530px){
+ header{gap:5px;padding:4px 10px 4px 2px}header i,header small{display:none}
+ nav button,aside button{min-height:41px}
+ article{bottom:78px;max-height:28dvh;overflow:auto}
+ nav{width:96vw;max-width:355px;display:grid;grid-template-columns:repeat(7,1fr);padding:4px;gap:1px}
+ nav button{min-width:0;padding-inline:1px}
+ aside{gap:3px}
+}
+@media(max-height:490px){
+ header{top:5px;left:5px;padding:2px 10px;gap:6px}header i,header small{display:none}
+ article{left:6px;bottom:61px;max-width:60vw;padding:8px;max-height:34dvh;overflow:auto}
+ footer{display:none}aside{right:5px;top:5px}
+ nav{bottom:5px;padding:3px;max-width:97vw}nav button,aside button{padding:8px;min-height:37px;font-size:13px}
+}
+</style><canvas></canvas><header><a class="back" aria-label="返回知识库" title="返回知识库" href="../../index.html#s=urban">←</a><i>月</i><div><b>月見台駅</b><small>TSUKIMIDAI STATION</small></div></header><aside><button id="cut">分层透视</button><button id="line">线路着色</button><button id="auto">环绕浏览</button><button id="home">复位 ↺</button></aside><article><strong></strong><div id="note"></div><div id="legend" style="font-size:12px;margin:5px 0"><span style="color:#43dfaf">●</span> 山手线　<span style="color:#ff884b">●</span> 海岸线　<span style="color:#58a8ff">●</span> 东都线　<span style="color:#ff70a6">●</span> 月见线</div><footer>拖动旋转　滚轮缩放　右键或双指平移</footer></article><nav></nav><main id="guide" hidden>
+<h1>月見台駅 · 站城一体模型</h1>
+<p>当前环境无法显示 WebGL 2 模型。下方可阅读各视角的说明，三维浏览需要支持 WebGL 2 的浏览器。</p>
+<img data-src="../../assets/station.svg" alt="高架列车穿过街区的示意图">
+<p>高架站与周边街区示意图，非比例图。</p>
+</main>
+<script>
+const $=s=>document.querySelector(s),cv=$('canvas'),g=cv.getContext('webgl2',{antialias:true,alpha:false});
+const bend=z=>4.7*Math.cos(z/109)-3
+const views=[
+['全景','站城全景','高架车站横跨东西街区。6 座岛式站台与 1 座侧式站台共服务 13 条股道。',[0,11,5],.55,.66,337,0],
+['站场','站台总平面','从西向东依次为同台换乘、缓急接续和五线站场。着色后，绿、橙两线分别停靠同一岛台两侧。',[0,8,0],0,1.56,324,3],
+['咽喉','南端配线','西侧四线保持并行，中部设交叉渡线及单渡线。东侧五线先收为三线，再并入复线。',[0,8,289],-1.57,1.34,309,3],
+['站台','同台换乘','1、2 道共用西侧岛台。沿黄色盲道可前往中部楼梯，换乘另一侧列车。',[-42.75+bend(51),11.1,51],0,.018,18,0],
+['大厅','东西自由通路','从两侧连廊进入自由通路，经南北两排改札进站。每座站台均设楼梯和电梯。',[0,14,0],.15,.85,118,1],
+['东口','东口交通广场','巴士与出租车分区停靠。上方步行连廊跨过站前道路，直达东侧商业办公综合体。',[71,10,4],.24,.42,103,0],
+['街景','月見台駅 · 南面','站房下方为高架站场。站前支路接入两侧街区，主干道从高架下穿过。',[0,24,30],.23,.074,109,0]]
+
+function showGuide(){
+ const guide=$('#guide')
+ if(!guide.hidden)return
+ document.body.classList.add('static')
+ guide.hidden=false
+ const image=guide.querySelector('img')
+ image.src=image.dataset.src
+ for(const [,title,note] of views){
+  const h=document.createElement('h2'),p=document.createElement('p')
+  h.textContent=title
+  p.textContent=note
+  guide.append(h,p)
+ }
+}
+if(!g)showGuide()
+else {
+ cv.addEventListener('webglcontextlost',showGuide)
+ try { startModel() } catch(error){ console.error(error); showGuide() }
+}
+function startModel(){
+const compact = Math.min(innerWidth,innerHeight) <= 768 || g.getParameter(g.MAX_TEXTURE_SIZE)<4096
+const shadowSize = compact ? 2048 : 4096
+const ratio = compact ? 0.5 : 1
+
+const {sin,cos,atan2,hypot,PI,abs,min,max,floor}=Math,V=(a,b)=>a.map((v,i)=>v-b[i]),cross=([a,b,c],[d,e,f])=>[b*f-c*e,c*d-a*f,a*e-b*d],unit=a=>a.map(x=>x/hypot(...a))
+function program(v,f){
+let p=g.createProgram()
+for(let [t,s] of [[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]]){
+let sh=g.createShader(t);g.shaderSource(sh,'#version 300 es\nprecision highp float;\n'+s);g.compileShader(sh);if(!g.getShaderParameter(sh,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(sh));g.attachShader(p,sh)}
+g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));return p}
+const light=`const vec3 sun=normalize(vec3(.54,.93,.37)),east=normalize(cross(vec3(0,1,0),sun)),north=cross(sun,east);
+vec3 lit(vec3 p){return vec3(dot(p,east)/345.,dot(p,north)/345.,-dot(p,sun)/700.);}`,
+shadow=program(light+'layout(location=0) in vec3 a;void main(){gl_Position=vec4(lit(a),1.);}','void main(){}'),
+main=program(`layout(location=0)in vec3 a;layout(location=1)in vec3 n;layout(location=2)in vec3 c;layout(location=3)in vec3 uv;
+uniform vec3 eye,right,up,dir;uniform vec2 zoom;out vec3 P,N,C,U;
+void main(){P=a;N=n;C=c;U=uv;vec3 q=a-eye;float z=dot(q,dir);gl_Position=vec4(vec2(dot(q,right),dot(q,up))*zoom,1.00016*z-.24,z);}`,
+light+`in vec3 P,N,C,U;out vec4 frag;uniform highp sampler2DShadow depth;uniform sampler2D atlas;uniform vec3 eye;uniform float colorize;
+float rnd(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711,.005837))));}
+void main(){
+vec3 a=C;float k=U.z,d=length(P-eye);vec3 view=normalize(eye-P);
+if(k>9.)a=texture(atlas,U.xy).rgb;
+if(k>4.5&&k<9.5&&colorize>.5)a=k<5.5?vec3(.04,.77,.58):k<6.5?vec3(1.,.39,.06):k<7.5?vec3(.15,.53,1.):vec3(.85,.16,.48);
+if(k>.5&&k<3.5){
+vec2 t=U.xy/vec2(k<1.5?1.55:2.6,3.55),h=fract(t);
+float r=rnd(floor(t)+floor(N.xz*100.));
+if(h.x>.048&&h.y>.06&&(k<1.5||h.y>.29&&h.y<.92&&h.x<.89)){
+a=mix(vec3(.105,.176,.215),vec3(.53,.695,.77),clamp(.32+P.y*.005+.14*sin(P.x*.16+P.z*.07)+.24*r,0.,1.));
+if(h.y<.32)a*=.63;if(r>.89)a=mix(a,vec3(.99,.83,.59),.66);
+if(h.x<.085||h.y<.1)a*=.52;
+}else if(k<1.5)a*=.7;
+}
+if(k>3.5&&k<4.5){vec2 h=fract(P.xz*.8);a*=.94+.06*rnd(floor(P.xz*.8));if(min(h.x,h.y)<.025&&d<85.)a*=.85;}
+float l=max(0.,dot(N,sun));vec3 s=.5+.5*lit(P+N*.13);s.z-=.00015;
+float vis=1.;if(max(abs(s.x-.5),abs(s.y-.5))<.498){vis=0.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)vis+=texture(depth,s+vec3(float(x),float(y),0.)/float(textureSize(depth,0).x))/9.;}
+vec3 col=a*(vec3(.55,.62,.71)+.13*N.y+vec3(.52,.45,.34)*l*vis);
+col*=.83+.17*smoothstep(0.,6.,P.y);if(k>9.)col=a*.98;
+col+=(rnd(gl_FragCoord.xy)-.5)*.026;
+frag=vec4(mix(col,vec3(.79,.86,.9),1.-exp(-.0000021*d*d)),1.);}`)
+let seed=149,rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296),pick=a=>a[floor(rand()*a.length)]
+let A=[],parts=[],colors={}
+function flush(layer=0){let vao=g.createVertexArray();g.bindVertexArray(vao);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array(A),g.STATIC_DRAW);for(let i=0;i<4;i++){g.enableVertexAttribArray(i);g.vertexAttribPointer(i,3,g.FLOAT,false,48,12*i)}parts.push([vao,A.length/12,layer]);A=[]}
+function face(a,b,c,d,col,k=0,w=1,h=1){
+let rgb=colors[col]??=( [16,8,0].map(x=>(col>>x&255)/255)),n=unit(cross(V(b,a),V(c,a)))
+function v(p,u,t){A.push(...p,...n,...rgb,u,t,k)}
+let y=k>=10?(k-10)/32:0,H=k>=10?1/32:h
+v(a,0,y+H);v(b,w,y+H);v(c,w,y);v(a,0,y+H);v(c,w,y);v(d,0,y)}
+const white=0xf3f1e8,steel=0x53616a,ink=0x24333b,cement=0xb7b6ad,gold=0xe9ad38,glass=0x345465,teal=0x0b987f
+function box(x,y,z,w,h,d,col,r=0,k=0){
+let X=cos(r)*w/2,Z=-sin(r)*w/2,B=sin(r)*d/2,D=cos(r)*d/2
+let p=(i,j,t)=>[x+i*X+j*B,y+t*h,z+i*Z+j*D],a=p(-1,1,0),b=p(1,1,0),c=p(1,-1,0),e=p(-1,-1,0),f=p(-1,1,1),m=p(1,1,1),o=p(1,-1,1),q=p(-1,-1,1)
+face(a,b,m,f,col,k,w,h);face(b,c,o,m,col,k,d,h);face(c,e,q,o,col,k,w,h);face(e,a,f,q,col,k,d,h);face(f,m,o,q,col,k>=4?k:0);if(y>1)face(e,c,b,a,col)}
+function beam(a,b,w,h,col,k=0){let [x,y,z]=V(b,a);box(a[0]+x/2,a[1],a[2]+z/2,w,h,hypot(x,z)+.015,col,atan2(x,z),k)}
+let atlas=document.createElement('canvas');atlas.width=1024*ratio;atlas.height=4096*ratio;let ctx=atlas.getContext('2d'),labels=[]
+ctx.scale(ratio,ratio)
+function sign(x,y,z,w,h,str,bg='#12303d',r=0){
+let id=labels.indexOf(str+bg);if(id<0){id=labels.push(str+bg)-1;ctx.fillStyle=bg;ctx.fillRect(0,id*128,1024,128);ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 86px sans-serif';ctx.fillText(str,512,id*128+66,960)}
+let p=(u,t)=>[x+u*w*cos(r)/2,y+t*h,z-u*w*sin(r)/2];face(p(-1,0),p(1,0),p(1,1),p(-1,1),white,10+id)}
+
+let xs=[-50,-38,-34,-22,-18,-6,-2,10,14,26,30,42,46],platforms=[-44,-28,-12,4,20,36,51],route=[5,6,6,5,7,7,7,7,8,8,8,8,8],paint=[teal,0xe6652e,0x2075b1,0xab3b64]
+let smooth=t=>(t=min(1,max(0,t)),t*t*(3-2*t))
+function tx(i,z){let t=abs(z),j=[0,1,2,3,4,5,6,7,8,8,8,9,9][i];let end=-22+j*4.1
+if(i===8)end-=4.1;if(i===12)end+=4.1;if(i===10)end+=4.1
+if(i>=8)end=[11,15,19,23,27][i-8]
+let x=xs[i]+(end-xs[i])*smooth((t-105)/138)
+if(i===8)x+=4*smooth((t-244)/52)
+if(i===12)x-=4*smooth((t-244)/52)
+if(i===10)x-=4*smooth((t-301)/54)
+if(i===11||i===12)x-=3.9*smooth((t-356)/74)
+return x+bend(z)}
+function strip(fn,a,b,y,w,h,col,k=0,step=4){for(let z=a;z<b;z+=step){let t=min(b,z+step);beam([fn(z),y,z],[fn(t),y,t],w,h,col,k)}}
+function rail(fn,a,b,k,sleep=true){
+strip(fn,a,b,8,3.35,.09,0x746f68,k)
+if(sleep)for(let z=a+.4;z<b;z+=.79)box(fn(z),8.095,z,2.3,.12,.22,0xaba69a,atan2(fn(z+.5)-fn(z-.5),1))
+for(let s of [-.54,.54])strip(z=>fn(z)+s,a,b,8.21,.108,.17,0x57483c,0,3)}
+let left=z=>tx(0,z)-2.45,rightEdge=z=>tx(12,z)+8-5.5*smooth((abs(z)-105)/138)
+for(let z=-520;z<520;z+=4){
+let L=left(z+2),R=rightEdge(z+2)
+box((L+R)/2,6.6,z+2,R-L,1.4,4.02,0x99978e)
+for(let f of [left,rightEdge])strip(f,z,z+4,7.6,.32,1.45,cement)
+if(z%20===0&&![0,120,240,360,480].includes(abs(z)))for(let x=L+4;x<R-1;x+=13)box(x,0,z,1.6,6.6,2,cement)}
+flush()
+for(let i=0;i<13;i++){let m=[8,12].includes(i)?296:i===10?355:520;rail(z=>tx(i,z),-m,m,route[i]);flush()}
+for(let s of [-1,1])for(let [i,j,a] of [[4,5,242],[5,4,242],[6,7,245],[7,6,245],[5,6,314],[9,11,438]]){
+let f=z=>tx(i,z)+(tx(j,z)-tx(i,z))*smooth((abs(z)-a)/61)
+for(let u of [-.54,.54])strip(z=>f(z)+u,s>0?a:-a-61,s>0?a+61:-a,8.218,.12,.17,0x654d36,0,2)}
+function person(x,y,z){let c=pick([0x344353,0xede4ca,0x93634e,0x495658,0x9b9e95]);for(let a of [-.1,.1])box(x+a,y,z,.13,.78,.19,ink);box(x,y+.76,z,.43,.66,.28,c);box(x,y+1.42,z,.25,.25,.25,0xc29071);box(x,y+1.61,z,.28,.12,.27,ink)}
+for(let [j,x] of platforms.entries()){
+let w=j===6?6.6:8.8,f=z=>x+bend(z)
+strip(f,-105,105,8,w,1.48,cement,0,3)
+strip(f,-105,105,9.48,w,.05,0xe1daca,4,3)
+for(let s of [-1,1]){strip(z=>f(z)+s*(w/2-.64),-105,105,9.535,.34,.025,gold);strip(z=>f(z)+s*(w/2-.15),-105,105,9.54,.13,.02,white)}
+for(let z of [-76,-51,52,80]){box(f(z),9.53,z,2.4,.45,.56,0x935a39);for(let u of [-1,1])box(f(z)+u,9.53,z,.08,2.35,.08,steel);sign(f(z),11,z+.05,2.35,.62,'月見台','#126e60')}
+for(let n=0;n<29;n++){let z=pick([-1,1])*(32+rand()*69);person(f(z)+pick([-1,1])*(1.35+rand()*(w/2-2.4)),9.53,z)}
+}
+flush()
+for(let i of [0,1,5,7,9,11]){
+let col=paint[route[i]-5]
+for(let car=0;car<9;car++){
+let z=80-car*19.5+(i%3)*4,x=tx(i,z),r=atan2(tx(i,z+9)-tx(i,z-9),18)
+function train(a,y,b,w,h,d,c){box(x+a*cos(r)+b*sin(r),y,z-a*sin(r)+b*cos(r),w,h,d,c,r)}
+train(0,8.39,0,2.36,1,16,ink);train(0,9.39,0,2.86,3.26,19.15,0xd9dcdb);train(0,12.65,0,2.65,.17,18.9,0xb0b4b4)
+for(let v of [-5,5]){train(0,12.82,v,1.6,.34,4.2,cement);for(let t=-1.5;t<2;t+=.34)train(0,13.17,v+t,1.3,.02,.12,steel)}
+for(let s of [-1,1]){
+train(s*1.44,10.1,0,.03,.32,19.13,col);train(s*1.44,12.18,0,.03,.12,19.13,col)
+for(let b of [-7,-2.33,2.33,7]){train(s*1.46,9.47,b,.04,2.6,1.36,0x909ca1);for(let u of [-.32,.32])train(s*1.49,10.68,b+u,.02,1.12,.47,glass)}
+for(let b of [-4.66,0,4.66])train(s*1.45,10.65,b,.035,1.21,2.68,glass)
+if(car===0||car===8){let end=car===0?1:-1;train(0,10.28,end*9.6,2.78,2.27,.08,ink);train(0,9.79,end*9.61,2.87,.45,.08,col);train(s*1.03,10.44,end*9.66,.37,.17,.04,0xfff5bc)}}
+}}
+flush(3)
+for(let x of platforms){
+for(let z=-96;z<=96;z+=12)if(abs(z)>=36){box(x+bend(z),9.53,z,.25,4.52,.26,steel);box(x+bend(z),13.72,z,5.6,.36,.22,steel)}
+for(let [a,b] of [[-99,-30],[30,99]]){
+strip(z=>x+bend(z),a,b,14.05,6.1,.23,0xc1c7c7)
+for(let u of [-2.94,-1,1,2.94])strip(z=>x+bend(z)+u,a,b,14.28,.08,.09,white)}}
+for(let z=-504;z<=504;z+=36)if(abs(z)>32){
+let a=left(z),b=rightEdge(z)
+for(let x of [a,b])box(x,8,z,.28,7.6,.28,steel)
+box((a+b)/2,15.37,z,b-a,.24,.22,steel);box((a+b)/2,15.97,z,b-a,.15,.19,steel)
+if(abs(z)<100)for(let u of platforms)box(u+bend(z),14.28,z,.19,1.12,.19,steel)
+for(let x=a;x<b;x+=5)box(x,15.55,z,.11,.46,.11,steel)}
+for(let i of [0,1,2,3,4,5,6,7,9,11,8,10,12]){let m=i===10?355:i===8||i===12?296:520;strip(z=>tx(i,z),-m,m,14.43,.043,.043,steel,0,9)
+for(let z=-504;z<=504;z+=36)if(abs(z)>32&&abs(z)<m)box(tx(i,z),14.43,z,.06,1,.06,steel)}
+flush(1)
+
+function stairs(x,z,base,H,s,w=3){
+let n=Math.ceil(H/.17),l=12/n
+for(let i=0;i<n;i++)box(x,base+i*H/n,z+s*(12-l*(i+.5)),w,H/n,l+.03,0xc5bfaf)
+for(let u of [-1,1])for(let i=0;i<n;i++)box(x+u*w/2,base+i*H/n,z+s*(12-l*(i+.5)),.1,1.1,l+.03,steel)}
+for(let x of platforms)for(let s of [-1,1]){
+box(x+1.48,9.53,s*26,1,6.15,1,cement)
+stairs(x+1.58,s*10,9.53,6.97,s)
+box(x+1.62,9.53,s*6.7,2.65,10.4,2.8,glass)
+}
+box(1,15.65,0,132,.85,20,0xe9e3d7,0,4)
+for(let s of [-1,1]){
+box(1,15.65,s*26,132,.85,8,cement,0,4)
+let a=-65
+for(let x of [...platforms.map(v=>v+1.58),68.5]){let b=x-1.5;box((a+b)/2,15.65,s*16,b-a,.85,12,cement,0,4);a=x+1.5}
+for(let x=-58;x<64;x+=8){
+box(x,16.5,s*29.8,.5,5.55,.5,steel)
+box(x,16.5,s*29.88,8,1.16,.13,glass)
+box(x,16.5,s*4.4,.42,5.55,.42,steel)}
+for(let x of [-51,-19,13,45]){
+for(let j=-3;j<=3;j++)box(x+j*1.1,16.5,s*4.4,.32,1.03,1.5,0x357f75)
+box(x,19.3,s*4.4,8,.93,.2,ink);sign(x,19.3,s*4.4+.11,8,.93,'改札  ↑    1 – 13    のりば')}
+for(let x=-62;x<66;x+=.6)if(abs(x+51)>4&&abs(x+19)>4&&abs(x-13)>4&&abs(x-45)>4)box(x,16.5,s*4.4,.61,1.1,.09,steel)
+for(let x of [-60,62]){
+box(x,0,s*24,3,20,3,glass)
+box(x,0,s*7,1.4,15.65,1.4,cement)}
+}
+box(1,16.51,0,132,.025,.32,gold)
+for(let i=0;i<60;i++)person(rand()*126-62,16.5,rand()*6-3)
+flush(2)
+function building(x,z,y,w,d,h,c,k=2){
+box(x,y,z,w,h,d,c,0,k);box(x,y+h,z,w+.32,.44,d+.32,0xcacac3);box(x,y+h+.44,z,w-.85,.08,d-.85,0x939998)
+if(y!==22)box(x,y+h+.52,z,w*.36,2.4,d*.32,cement)
+if(y!==22)for(let j=0;j<3;j++)box(x+(j-1)*w*.21,y+h+.52,z+d*.31,w*.13,1.25,d*.12,0xced2cd)
+if(w>14)for(let t=7;t<h;t+=10.65)box(x,y+t,z,w+.24,.23,d+.24,c)
+}
+building(1,0,22,132,60,14.2,white,1)
+building(-13,-10,36.72,70,32,20.8,0xdfdbce,2)
+let gardenSeed=seed;for(let t of [-54,33,49]){
+box(t,36.72,14,12,.55,7,0x677954)
+for(let u of [-4,0,4])tree(t+u,14,37.27)}
+seed=gardenSeed;for(let j=-61;j<=64;j+=4)box(j,22,30.34,.46,14.2,.63,0xe3daca)
+box(1,26,30.82,41,6.4,.65,0x103732)
+sign(1,26,31.17,40,6.3,'月見台駅   TSUKIMIDAI','#103732')
+for(let s of [-1,1]){box(1+s*66.4,24,0,1,6,32,ink);sign(1+s*66.93,24,0,31,6,'月見台駅   月見テラス','#126758',s*PI/2)}
+flush(4)
+box(0,-.35,0,1400,.28,1400,0xaaa9a2)
+function tree(x,z,y=0){
+box(x,y,z,.27,3.65,.27,0x705e46)
+for(let j=0;j<4;j++){
+let a=x+rand()*1.6-.8,b=z+rand()*1.6-.8,t=y+3.45+rand()*1.4,R=1.05+rand()*.8
+let p=(i,h)=>[a+R*cos(i*PI/4)*(h===1?1:.59),t+(h-1)*R*.86,b+R*sin(i*PI/4)*(h===1?1:.59)]
+let c=pick([0x51733f,0x708845,0x476936,0x829446])
+for(let i=0;i<8;i++){for(let h of [0,1])face(p(i+1,h),p(i,h),p(i,h+1),p(i+1,h+1),c)
+face(p(i+1,2),p(i,2),[a,t+R,b],[a,t+R,b],c)}}}
+function car(x,z,r,bus=false,taxi=false){
+let c=taxi?ink:pick([white,0x9aa4af,0x303638,0x8c4237,white]),d=bus?10.6:4.3
+function part(u,y,v,w,h,l,c){box(x+u*cos(r)+v*sin(r),y,z-u*sin(r)+v*cos(r),w,h,l,c,r)}
+part(0,.15,0,bus?2.26:1.77,bus?2.73:.74,d,bus?white:c)
+part(0,bus?1.27:.89,0,bus?2.29:1.57,bus?1.29:.58,bus?10.62:2.66,ink)
+part(0,bus?2.88:1.47,0,bus?2.1:1.56,.12,bus?8:2.58,c)
+if(taxi)part(0,1.59,0,.51,.22,.2,gold)
+if(bus){part(0,.73,0,2.29,.36,d,teal);for(let a=-4;a<=4;a++)part(0,1.27,a,2.31,1.31,.07,steel)}
+for(let u of [-1,1])for(let v of [-1,1])part(u*(bus?1:.76),-.04,v*d*.31,.3,bus?.86:.5,bus?.91:.58,0x25292c)}
+for(let s of [-1,1]){
+let x=s*81
+box(x,-.07,0,32,.08,112,0x535b60)
+for(let u of [-12,0,12])box(x+u,.01,0,4,.14,80,cement,0,4)
+for(let j of [-1,1]){
+car(x+s*4.1,j*19,s>0?0:PI,true)
+for(let n=0;n<4;n++)car(x-s*4.1,j*(10+n*6),0,false,true)
+for(let z of [10,20,30]){box(x,.15,z*j,.18,3,.18,steel);box(x,.15,z*j,2.8,.51,.51,0x916345)}
+box(x,3.14,20*j,3.7,.19,24,0xdfe5e3)
+sign(x,2.28,20*j+.16,3.6,.74,'バス   BUS','#09685b')
+sign(x-s*12,2.28,20*j+.16,3.6,.74,'タクシー','#263547')
+box(x-s*12,.15,20*j,.16,3,.16,steel)
+for(let n=0;n<11;n++)person(x+rand()*2-1,.15,j*(9+rand()*21))}
+for(let q of [-7,7])for(let z=-37;z<39;z+=4)box(x+q,.023,z,.1,.014,2,white)
+for(let z of [-44,44])for(let n=-7;n<8;n++)box(x+n*1.3,.024,z,.65,.02,3,white)
+for(let z of [-35,-17,14,34])tree(x+s*12,z,.15)
+flush();box(s*90,15.64,0,50,.86,8,cement,0,4)
+for(let j of [-1,1]){box(s*90,16.5,j*3.92,50,1.24,.13,glass);box(s*90,17.74,j*3.92,50,.09,.16,white)}
+for(let xx of [69,81,93])box(s*xx,.15,0,1.6,15.5,1.6,cement)
+for(let n=0;n<10;n++)person(s*(69+rand()*40),16.5,rand()*5-2.5)
+stairs(s*61,30,8.3,8.2,1,5);box(s*61,7.7,44,5,.6,4,cement);stairs(s*61,46,0,8.3,1,5)
+box(s*61,-.07,57,6,.07,3,cement);box(s*61,0,45,1.1,7.7,1.1,steel)
+flush(2);building(s*132,0,0,44,79,23,0xe3ded4,1)
+building(s*132,-12,23.52,34,40,s===1?79:57,0xd7dddc,1)
+for(let q of [-1,1]){
+box(s*110,16.5,q*5,.6,4,.6,steel)
+box(s*110,20.5,0,2,.3,11,white)}
+for(let u of [-1,1])for(let v of [-1,1])box(s*132+u*16.7,23.52,-12+v*19.8,1,s===1?79:57,1,white)
+sign(s*132,17,39.6,30,4,s===1?'月見   EAST PLAZA':'WEST  GARDEN','#354752')}
+flush()
+
+const roads=[102,160,210,274,326,390,455,522],streets=[-480,-420,-360,-300,-240,-180,-120,-66,66,120,180,240,300,360,420,480]
+for(let z of streets){
+let full=z%120===0,w=full?9.6:4.8
+for(let s of [-1,1]){
+let start=full?0:abs(z)<100?57:abs(z)<240?55:35
+box(s*(550+start)/2,-.065,z,550-start,.04,w,0x4c5359)
+for(let a=start+2;a<550;a+=6)if(roads.every(t=>abs(t-a)>7)){
+box(s*a,-.019,z,3,.01,.1,white)
+if(full)for(let u of [-2.4,2.4])box(s*a,-.019,z+u,3,.01,.09,white)
+if(rand()<.19)car(s*a,z+pick([-1.2,1.2]),PI/2)}
+}}
+for(let s of [-1,1]){
+for(let [j,t] of roads.entries()){
+let x=t*s,w=j%3===0?9.6:4.8
+box(x,-.065,0,w,.045,1080,0x4c5359)
+for(let z=-510;z<=510;z+=6)if(streets.every(a=>abs(z-a)>7)){
+for(let u of w>5?[-2.4,0,2.4]:[0])box(x+u,-.018,z,.095,.01,3,white)
+if(rand()<.27)car(x+pick([-1.2,1.2]),z,0)}
+for(let z of streets)for(let a=-w/2+.42;a<w/2;a+=.85)for(let u of [-1,1])box(x+a,-.01,z+u*(z%120?4:6.6),.45,.02,2.1,white)}
+flush()
+for(let j=0;j<roads.length;j++){
+for(let i=0;i<streets.length-1;i++){
+let a=streets[i],b=streets[i+1],z=(a+b)/2
+if(!z&&j<2)continue
+let L=j?roads[j-1]+5.4:abs(z)<120?58:abs(z)<180?55:abs(z)<240?48:35,R=roads[j]-5.4
+let W=R-L,D=b-a-11,X=(L+R)/2*s
+box(X,-.15,z,W,.15,D,0xbdbcb5,0,4)
+let count=W>43?2:1,n=z===0?4:2
+for(let u=0;u<count;u++)for(let v=0;v<n;v++){
+let x=s*(L+W/count*(u+.5)),q=z-D/2+D/n*(v+.5),w=W/count-3-rand()*3,d=D/n-3-rand()*3
+let h=pick([3,4,5,6,7,9,11])*3.55
+if(j<2&&abs(z)<185)h=min(h,z>0?14.2:25)
+if(j>2&&rand()<.13)h*=2
+let c=pick([0xe7e0cf,0xb3b4b0,0xc2b8a7,0xe2e2de,0x9c8a7e,0xeae8df,0x98a3aa])
+building(x,q,0,w,d,h,c,rand()<.33?1:2)
+if(j<3){box(x,0,q+d/2+.15,w,.32,.47,steel);box(x,3,q+d/2+.31,w,.44,.74,pick([teal,0xb44e32,white,gold]))
+if(rand()<.5)sign(x,3.52,q+d/2+.03,w*.77,2,pick(['月見書店','珈琲  喫茶','みどり銀行','ホテル月見','東都百貨店']),'#335056')}
+}
+for(let q=z-D/2+5;q<z+D/2-2;q+=12)tree(s*(R-1),q)
+}
+flush()}}
+const dep=g.createTexture();g.bindTexture(g.TEXTURE_2D,dep)
+g.texImage2D(g.TEXTURE_2D,0,g.DEPTH_COMPONENT24,shadowSize,shadowSize,0,g.DEPTH_COMPONENT,g.UNSIGNED_INT,null)
+for(let [a,b] of [[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_COMPARE_MODE,g.COMPARE_REF_TO_TEXTURE],[g.TEXTURE_COMPARE_FUNC,g.LEQUAL]])g.texParameteri(g.TEXTURE_2D,a,b)
+let fb=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,fb);g.framebufferTexture2D(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.TEXTURE_2D,dep,0);g.drawBuffers([g.NONE]);g.readBuffer(g.NONE)
+g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,g.createTexture());g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,atlas);g.generateMipmap(g.TEXTURE_2D)
+g.enable(g.DEPTH_TEST);g.clearColor(.79,.86,.9,1);g.useProgram(main)
+const U=s=>g.getUniformLocation(main,s);g.uniform1i(U('atlas'),1)
+let target,yaw,pitch,dist,mode=0,tint=false,spin=false,dirty=true,pending=false
+function draw(){for(let [vao,n,id] of parts)if(!id||id===1&&mode<2||id===2&&mode<2||id===3&&mode<3||id===4&&!mode){g.bindVertexArray(vao);g.drawArrays(g.TRIANGLES,0,n)}}
+function render(){
+pending=false
+if(dirty){g.bindFramebuffer(g.FRAMEBUFFER,fb);g.viewport(0,0,shadowSize,shadowSize);g.clear(g.DEPTH_BUFFER_BIT);g.useProgram(shadow);draw();dirty=false}
+g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,cv.width,cv.height);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.useProgram(main)
+let cam=[sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch)],right=[cos(yaw),0,-sin(yaw)]
+for(let [s,v] of Object.entries({eye:target.map((x,i)=>x+dist*cam[i]),right,up:cross(cam,right),dir:cam.map(x=>-x)}))g.uniform3fv(U(s),v)
+let aspect=cv.width/cv.height,f=min(2.25,aspect*2.8);g.uniform2f(U('zoom'),f/aspect,f);g.uniform1f(U('colorize'),+tint);draw()
+if(spin){yaw+=.002;request()}}
+function request(){if(!pending){pending=true;requestAnimationFrame(render)}}
+onresize=()=>{let d=min(devicePixelRatio,compact?1.35:1.7);cv.width=innerWidth*d;cv.height=innerHeight*d;request()}
+function layers(){$('#legend').hidden=!tint;dirty=true;$('#cut').textContent=['完整模型','移除上盖','露天站台','纯配线'][mode]+'  ▾';$('#cut').classList.toggle('on',!!mode);$('#line').classList.toggle('on',tint);$('#auto').classList.toggle('on',spin);request()}
+function go(i){let [a,b,c,t,r,p,d,m]=views[i];target=t.slice();yaw=r;pitch=p;dist=d*(innerWidth<innerHeight&&i!==3?1.23:1);mode=m;spin=false;tint=i===1||i===2;document.querySelectorAll('nav button').forEach((v,j)=>v.classList.toggle('on',j===i));$('strong').innerHTML='<em>0'+(i+1)+'</em>'+b;$('#note').textContent=c;layers()}
+views.forEach(([a],i)=>{let b=document.createElement('button');b.textContent=a;b.onclick=()=>go(i);$('nav').append(b)})
+$('#cut').onclick=()=>{mode=(mode+1)%4;layers()};$('#line').onclick=()=>{tint=!tint;layers()};$('#auto').onclick=()=>{spin=!spin;layers()};$('#home').onclick=()=>go(0)
+let pts=new Map()
+cv.oncontextmenu=e=>e.preventDefault()
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);spin=false;$('#auto').classList.remove('on')}
+cv.onpointerup=cv.onpointercancel=e=>pts.delete(e.pointerId)
+function zoom(v){dist=min(880,max(2,dist*v));request()}
+cv.onwheel=e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001))};
+cv.onpointermove=e=>{
+let o=pts.get(e.pointerId);if(!o)return
+let x=e.clientX-o.clientX,y=e.clientY-o.clientY
+if(pts.size>1){let b=[...pts.values()].find(t=>t!==o),D=a=>hypot(a.clientX-b.clientX,a.clientY-b.clientY)+1;zoom(D(o)/D(e));x/=2;y/=2}
+pts.set(e.pointerId,e)
+if(e.buttons===2||e.shiftKey||pts.size>1){let k=dist/innerHeight*.9;target[0]+=(-x*cos(yaw)+y*sin(yaw))*k;target[2]+=(x*sin(yaw)+y*cos(yaw))*k}
+else{yaw-=x*.006;pitch=max(.013,min(1.57,pitch+y*.006))}
+request()}
+go(0);onresize()
+}
+</script></html>
+

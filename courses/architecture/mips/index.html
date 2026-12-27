@@ -1,0 +1,419 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>实验六 · MIPS 数据通路</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1540px;padding:22px 3%;background:#f3f6fa;color:#172d48;font:14px "Microsoft YaHei",sans-serif}header,nav,.row,footer{display:flex;gap:9px;align-items:center;flex-wrap:wrap}header{margin-bottom:20px}h1{font-size:23px;margin:0 auto 0 0}b,code,strong{font-family:Consolas,monospace}strong{background:#173556;color:white;padding:8px;border-radius:7px}button,select,input{font:inherit;background:white;border:1px solid #ced9e4;color:inherit;border-radius:7px;padding:8px 12px;cursor:pointer}button:hover,button.on{border-color:#2864d9;background:#eaf1ff;color:#184bb5}button.primary{background:#235ad6;color:white;border-color:transparent}button:disabled{opacity:.4}#steps button.on{opacity:1}input{width:65px}nav{margin-bottom:13px}.push{margin-left:auto}section,aside,details{background:white;border:1px solid #dbe3ee;border-radius:13px;overflow:hidden}main{display:grid;grid-template-columns:minmax(0,1fr) 258px;gap:14px}.row,footer{padding:13px 16px}#steps{display:flex;border-bottom:1px solid #dae3ee}#steps button{flex:1;border:0;border-radius:0;padding:12px 2px;font-size:13px}small{display:block;color:#657993;margin-top:6px}#steps .on{box-shadow:inset 0 -3px #245fea}.canvas{overflow:auto;background:radial-gradient(#e1e8f3 .8px,transparent 1px) 0 0/16px 16px}svg{width:100%;min-width:790px;display:block}text{font:600 14px Consolas,"Microsoft YaHei";fill:#233b58;text-anchor:middle}.tiny{font:13px Consolas,"Microsoft YaHei";paint-order:stroke;stroke:white;stroke-width:4}.hot{cursor:pointer}.hot:hover rect{stroke-width:3}aside{padding:16px}h3{margin:0 0 10px;font-size:15px}#signals button{display:flex;width:100%;justify-content:space-between;margin:5px 0;font:15px Consolas;padding:7px 10px}#signals b{color:#6946bd}#note{background:#f2efff;padding:12px;line-height:1.7;border-radius:8px;margin-top:12px}footer{border-top:1px solid #e1e7ee;line-height:1.6}#regs{display:flex;flex-wrap:wrap;gap:18px;font:15px Consolas}details{margin-top:14px;padding:12px 18px;line-height:1.9}summary{cursor:pointer}#track{width:100%;padding:0;accent-color:#235ad6}@media(max-width:1050px){main{grid-template-columns:100%}#signals button{display:inline-flex;width:160px;margin-right:5px}}
+#fields{display:flex;gap:3px;align-items:stretch;overflow:auto;padding:9px 12px 0;font-size:12px;color:#456080;text-align:center}#fields>*{white-space:nowrap;background:#eef4fc;border-radius:5px;padding:5px 8px;line-height:1.6}#fields b{font-size:14px;color:#143968}#stats{padding:5px 16px 12px;color:#526b86;font-size:13px}#signals button{font-size:14px;padding:6px}aside{padding:12px}#regs{gap:13px}
+#haz{border-block:1px solid #dbe3ee;background:#f9fbfe;padding:9px 14px;line-height:1.65}#haz nav{margin:0 0 6px;gap:6px}#haz button{font-size:13px;padding:4px 9px}#haz input{width:auto;vertical-align:middle}#haz label{font-size:12px;color:#526984}#reason{font-size:13px}#reason b{margin-right:10px}#logic{font:13px/1.7 Consolas,"Microsoft YaHei";color:#465974}
+.hold{background:#fff1cf!important;color:#914500!important}.kill{background:#ffe6e7!important;color:#af263d!important}.pass{background:#d9f6ed!important;color:#006651!important}.bubble{background:repeating-linear-gradient(-45deg,#ece8fa,#ece8fa 5px,#f5f3ff 5px,#f5f3ff 10px)!important;color:#6844ac!important}
+#timeline{overflow:auto;padding:5px 10px;border-bottom:1px solid #dae3ee}#timeline table{border-spacing:3px;width:100%;min-width:690px;text-align:center;font:13px Consolas,"Microsoft YaHei";table-layout:fixed}#timeline th:first-child{width:65px}#timeline th{font-size:12px;color:#647893}#timeline td{border-radius:4px;padding:5px 1px;background:#f3f6fa;white-space:nowrap}#timeline tr.now td{background:#e2edff;font-weight:bold;color:#15489d}#timeline tr.now td:first-child{background:#235ad6;color:white}#timeline tbody tr{cursor:pointer}#timeline tbody tr:hover{outline:1px solid #7297de}#timeline del{opacity:.78}#haz button:disabled{display:none}
+#guide{margin-top:16px;padding:18px}#guide h2{margin:0;font-size:18px}#guide p{line-height:1.7;color:#506581;margin:8px 0 14px}.guideScroll{overflow:auto}#guide table{width:100%;min-width:850px;text-align:left;border-collapse:collapse;line-height:1.6}#guide th,#guide td{padding:10px 12px;border-bottom:1px solid #e4ebf4}#guide th{color:#526984;background:#f3f6fb;font-size:13px}#guide td:first-child{white-space:nowrap}#guide td:first-child b{font-size:16px;color:#184b96}#guide td:nth-child(2),#guide td:last-child{white-space:nowrap}#guide code{font-size:14px}#guide .live{background:#edf4ff;box-shadow:inset 3px 0 #235ad6}#guide .stage{display:inline-block;color:white;background:#235ad6;margin-left:4px;border-radius:4px;padding:1px 5px;font:12px Consolas}#guide button{font:14px Consolas;padding:5px 9px;color:#184b96}#guide small{line-height:1.8}#guideLink{font-size:13px;color:#235ad6;text-decoration:none;margin-right:8px}#guide .machine{display:flex;gap:3px;margin-top:5px}#guide .machine span{background:#ebf1fa;color:#174592;padding:3px 5px;text-align:center;border-radius:4px}#guide .machine span:nth-child(even){background:#e1f5ef;color:#086251}#guide .machine small{font:11px/1.4 Consolas,monospace;color:inherit;margin:0}#guide .machine code{font:600 14px/1.5 Consolas,monospace}#guide td:nth-child(3){min-width:160px}#guide th{white-space:nowrap}
+#decoder{padding:18px;margin-top:16px}#decoder h2{font-size:18px;margin:0}#decoder p{line-height:1.7;margin:9px 0;color:#435976}.decLink{display:inline-block;color:#235ad6;text-decoration:none;font-size:13px;margin:8px 0}#decoder table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.6}#decoder th,#decoder td{padding:7px 9px;border-bottom:1px solid #e1e7ef;text-align:left}#decoder th{background:#eff4fa;white-space:nowrap}#truth td:nth-child(n+3),#truth th:nth-child(n+3){text-align:center;font: bold 14px Consolas,monospace}#truth td:nth-child(2){white-space:nowrap;font-family:Consolas}#truth .high{background:#e1f6ee;color:#006b50}#truth .low{color:#788aa4}#decoder .focusBit{box-shadow:inset 0 0 0 2px #895dda;background:#f4efff}#decoder tr.idNow{outline:2px solid #2766dc;outline-offset:-2px}#decoder button{padding:4px 7px;font:600 14px Consolas;color:#6035b3}#decoder .selected td{background:#f3efff}#legend{min-width:760px}#legend td:first-child,#legend td:nth-child(2){white-space:nowrap}#decoder #reading{background:#f0f5ff;padding:10px 14px;border-radius:6px;color:#1d436f}#decoder h3{margin-top:16px}#signals button em{font:12px "Microsoft YaHei";color:#536580}@media(max-width:760px){
+ body{padding:12px}h1{font-size:19px}main>*{min-width:0}nav select{max-width:100%}
+ #decoder,#guide{overflow:auto}header{gap:8px}nav button{min-height:38px}#modes{max-width:100%;flex-wrap:wrap}
+}
+</style>
+<header><a class="decLink" href="../../../index.html#s=courses">← 知识库</a><h1>MIPS 数据通路实验台</h1><a class="decLink" href="board.html">五级流水线上机演示 →</a><a class="decLink" href="#decoder">主译码器 ↓</a><a id=guideLink href="#guide">指令速查 ↓</a><div id=modes></div></header>
+<nav><select id=rom><option>综合测试 · PPT 23</option><option>Load-use · 暂停示例</option><option>BEQ · 不跳转</option><option selected>工程 ROM · program.mem</option></select>示例数值 <input id=num type=number min=0 max=99 value=66><label id=fwd><input style="width:auto" type=checkbox id=fw autocomplete=off> 启用 EX 前推</label><select id=pick class=push></select></nav>
+<main><section><div class=row><button id=reset>↺ 复位</button><button id=prev>上一步</button><button id=play class=primary>▶ 播放</button><button id=next>下一步 →</button><select id=speed><option value=1400>1×</option><option value=700>2×</option><option value=2800>0.5×</option></select><b class=push id=count></b><input type=range min=0 id=track></div>
+<div id=haz hidden><nav><b>冒险与阻塞</b><span id=events></span><label class=push><input type=checkbox id=breakpoint> 遇阻塞或冲刷暂停</label></nav><div id=reason></div><div id=logic></div></div><div id=timeline hidden></div><div id=steps></div><div id=fields></div><div class=canvas><svg viewBox="0 0 1060 496" id=map></svg></div>
+<footer id=info></footer><div id=stats></div><footer id=regs></footer></section>
+<aside><h3 id=unit></h3><div id=bits></div><div id=signals></div><div id=note></div><a class="decLink" href="#decoder">查看 11 个信号与完整真值表 ↓</a><small>悬停或点击紫色单元查看输出。点击信号追踪控制线，再点一次取消。点击单元锁定，双击解锁。</small></aside></main>
+<details><summary>实验依据与模型约定　·　32 位 MIPS</summary>
+橙色 ∥ 表示阻塞保持，红色删除线表示冲刷，紫色斜纹表示无效气泡，绿色连线为实际前推。hitX、hitM 分别表示 ID 与 EX、MEM 的寄存器依赖。冲刷优先于阻塞。蓝色为数据通路，紫色虚线为所选控制线，绿色表示使能或选通，灰色表示未选通。X 为无关位。单周期分步只拆解组合逻辑，整条指令共用一拍。寄存器与 DM 显示本步结束后的值。工程 ROM 两组仿真记录见 COA-lab6-pipeline/reports/xsim.log。20 条指令，默认关闭 EX 前推 48 拍（停顿 18 拍），开启后 31 拍（停顿 1 拍），均误判 2 次，另有一次 j 冲刷，最终 $s0 = 85。<br>工程 ROM 来自 COA-lab6-pipeline/rtl/program.mem，示例值固定 66，K = 7。DM[1] 是字节地址 4。图中的线旁数字为位宽，流水寄存器标注结构体总位宽。IM 取 PC[7:2]，DM 取 ALU 结果 [13:2]。寄存器和数据为 32 位。<br>
+流水线依据 PipelineCPU.sv、Controller.sv 和 Hazards.sv。MainDec 与 ALUDec 显示 ID 输出，控制线指向后续使用模块。Hazard 汇总各级实时信号。向后 beq 预测跳转，EX 纠正误判并处理 j，保留 WB→ID 旁路。工程模式在 PC=0x50 写回时结束。复位按钮回到演示起点，未初始化的存储用零占位，硬件复位保留存储。<br>
+单周期与多周期沿用原实验六 PPT 和 MultiCycleCPU.v 片段，采用 2 位 ALUOp 与 4 位 ALUControl。工程目录仅含流水线实现。PPT 示例可修改示例值。网页为内嵌程序快照，无需 Vivado。</details>
+<section id="decoder">
+<h2>流水线主译码器 · MainDec</h2>
+<p>在 ID 级，MainDec 读取 <code>op[31:26]</code>、<code>func[5:0]</code> 和 <code>shamt[10:6]</code>，生成 11 个独立的 1 位信号。下表按 <code>rtl/Controller.sv</code> 的赋值顺序排列。绿色表示 1，灰色表示 0。点击列名查看这一位的作用。</p>
+<div class="guideScroll"><table id="truth"></table></div>
+<p id="reading"></p>
+<h3>每个输出控制什么</h3>
+<div class="guideScroll"><table id="legend"><thead><tr><th>信号</th><th>使用位置</th><th>输出 0</th><th>输出 1</th></tr></thead><tbody id="definitions"></tbody></table></div>
+<p><b>以 sw $11,4($0) 为例</b>　<code>rsUsed=1</code> 和 <code>rtUsed=1</code> 表示需要基址和待存数据。<code>immSel=1</code> 让 ALU 用立即数 4 计算地址。$11 沿独立的存数通路进入 MEM。默认关闭 EX 前推时，若 $11 尚未就绪，sw 在 ID 等到写入者进入 WB，再通过同拍旁路取值。<code>store=1</code> 请求写内存，<code>wr=0</code> 禁止写回寄存器，因此 <code>rdSel=0</code> 不会导致 $11 被改写。</p>
+<small>依据 COA-lab6-pipeline/rtl 下的 Controller.sv、PipelineCPU.sv 与 Hazards.sv。控制位默认全为 0，未识别编码与 nop 均无写入或跳转。流水线气泡还带有 valid=0。单周期和多周期采用 PPT 的另一套控制信号。</small>
+</section>
+<section id="guide">
+<h2>指令功能速查</h2>
+<p>先看第一项操作数。加减法和 lw 把结果写到这里，sw 从这里取出要存的数据。蓝色标签表示本拍所在阶段。点击示例可回到对应指令。机器码从左到右为第 31 至 0 位，字段名后的数字表示位宽。</p>
+<div class="guideScroll"><table><thead><tr><th>指令与阶段</th><th>汇编格式</th><th>功能</th><th>程序示例与 32 位二进制机器码</th><th>示例执行结果</th></tr></thead><tbody id="guideRows"></tbody></table></div>
+<small>rs、rt、rd 是寄存器编号，$0 恒为 0，$9～$15 对应 $t1～$t7，$16 对应 $s0。imm 是 16 位有符号立即数。lw、sw 的偏移按字节计算，beq 的偏移按指令字计算。<br>流水线 RTL 还识别 addu、subu，分别执行加法和减法，保留低 32 位。内置程序未使用这两条指令。气泡表示该级没有有效指令，nop 是一条实际取到的空操作指令。</small>
+</section>
+<script>
+const $=id=>document.getElementById(id),hex=n=>(n>>>0).toString(16).padStart(8,'0').toUpperCase(),bin=(v,n)=>v.toString(2).padStart(n,'0'),names=['IF 取指','ID 译码','EX 执行','MEM 访存','WB 写回']
+let mode=0,t=0,frames=[],timer,U='MainDec',sig='',K
+const project=()=>$('rom').selectedIndex===3
+function build(){
+$('num').disabled=project()
+if(project())$('num').value=66
+let n=Math.max(0,Math.min(99,Math.trunc(+$('num').value)));$('num').value=n;K=n%10+1
+let rom=project()?[0x20090042,0x200a0005,0x012a5820,0xac0b0004,0x8c0c0004,0x018a6822,0xe12a7020,0x01ca7820,0x20010001,0x20210001,0x00201020,0x11a90002,0xac000004,0x20020063,0x20030002,0x2063ffff,0x10600001,0x1000fffd,0x08000014,0x20020063,0x01e28020,0x08000015,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000]:[0x20090000+n,0x200a0005,0x012a5820,0x01696022,0xac0b0000,0x8c0d0000,[0x118a0001,0x11ab0001,0x11600001][$('rom').selectedIndex],0x200e0063,0xe12a7020,0x0800000b,0x200f0058,0]
+let r=Array(32).fill(0),dm=0
+function decode(p){
+let w=rom[p];if(w==null)return
+let op=w>>>26,s=w>>21&31,h=w>>16&31,d=w>>11&31,i=w<<16>>16,f=w&63
+let m=w?({0:f==32?'add':'sub',8:'addi',35:'lw',43:'sw',4:'beq',2:'j',56:'myadd'})[op]:'nop'
+let R=['add','sub','myadd'].includes(m),L=m=='lw',S=m=='sw',B=m=='beq',J=m=='j',N=!w,I=L||S||m=='addi',D=R?d:L||m=='addi'?h:0
+let a=r[s],b=r[h],y=I?i:b,z=(B||m=='sub'?a-y:a+y+(op==56?K:0))|0,v=L?dm:z,target=J?w&0x3ffffff:p+1+i,go=J||B&&!z
+let asm=m+' '+(R?'$'+d+',$'+s+',$'+h:B?'$'+s+',$'+h+','+i:J?hex(4*target):N?'':L||S?'$'+h+','+i+'($'+s+')':'$'+h+',$'+s+','+i)
+let c={RegDst:D?+R:'X',ALUSrc:J?'X':+I,MemtoReg:D?+L:'X',RegWrite:+!!D,MemWrite:+S,Branch:+B,Jump:+J,ALUOp:J?'XX':B?'01':op==56?'11':R?'10':'00'}
+if(N)c.RegDst=c.MemtoReg=0
+return {w,p,m,asm,s,h,d,i,f,op,R,L,S,B,J,N,I,D,a,b,y,z,v,target,go,c,src:N||J?[]:I&&!S?[s]:[s,h],ac:J?'XXXX':B||m=='sub'?'0110':op==56?'1000':'0010'}
+}
+let list=[]
+for(let p=0;p<(project()?21:12);){
+let x=decode(p);list.push(x)
+if(x.D)r[x.D]=x.v;if(x.S)dm=x.b;p=x.go?x.target:p+1
+}
+r.fill(0);dm=0;frames=[]
+function save(q,k,extra={}){
+let [, ,e,m,w]=q;if(m?.S)dm=m.b;if(w?.D)r[w.D]=w.v
+frames.push({q,k,r:r.slice(9,17),low:r.slice(1,4),dm,...extra})
+}
+if(mode<2)for(let x of list){
+let path=x.N?[0,1]:[0,1,2,...(x.L||x.S?[3]:[]),...(x.D?[4]:[])]
+for(let k of path)save(names.map((_,j)=>j==k?x:null),k,{x,cycle:mode?frames.length+1:list.indexOf(x)+1})
+}
+function pipeline(en,record){
+let pc=0,q=[],cycles=0
+r.fill(0);dm=0
+while(cycles<200){
+let [a,b,e,m]=q,fetch=decode(pc)
+if(m?.D)r[m.D]=m.v
+if(a)a={...a,a:r[a.s],b:r[a.h]}
+let sel=s=>!en||!s?'00':e?.D==s?e.L?'00':'10':m?.D==s?'01':'00'
+let fa=sel(b?.s),fb=sel(b?.h)
+let forward=(src,raw)=>src=='10'?e.z:src=='01'?m.v:raw
+if(b){
+ let A=forward(fa,b.a),B=forward(fb,b.b),y=b.I?b.i:B
+ let z=(b.B||b.m=='sub'?A-y:A+y+(b.op==56?K:0))|0
+ b={...b,a:A,b:B,y,z,v:z,go:b.J||b.B&&A==B}
+}
+if(e?.L)e={...e,v:dm}
+if(e?.S)dm=e.b
+let hit=x=>x?.D&&a?.src.includes(x.D)
+let miss=!!(b?.B&&b.go!=(b.i<0)),flush=miss||!!b?.J,stall=!!(!flush&&(en?b?.L&&hit(b):hit(b)||hit(e)))
+let pred=!!(fetch?.B&&fetch.i<0)
+cycles++
+if(record)save([fetch,a,b,e,m],-1,{cycle:cycles,stall,flush,fa,fb,miss,pred})
+if(m?.p===(project()?20:11))break
+q=[flush?null:stall?a:fetch,flush||stall?null:a,b,e]
+pc=flush?(b.go?b.target:b.p+1):stall?pc:pred?fetch.target:pc+1
+}
+return cycles
+}
+if(mode==2){let off=pipeline(false,false),on=pipeline(true,false);pipeline($('fw').checked,true);$('fwd').lastChild.textContent=' EX 前推'+($('fw').checked?'已开启':'已关闭')+' · 当前 '+frames.length+' 拍（'+($('fw').checked?'关闭 '+off:'开启 '+on)+' 拍）'}
+if(mode==2)list=frames.filter(h=>h.q[0]&&!h.flush&&!h.stall&&h.q[0].p<21).map(h=>h.q[0])
+$('pick').innerHTML=list.map(x=>'<option value="'+frames.findIndex(g=>g.q[0]==x)+'">'+hex(x.p*4)+'　'+x.asm+'</option>').join('')
+if(mode===2)for(const h of frames){
+ h.check=inspectHazard(h);h.wbBypass=!!h.check.Z.length&&!h.stall&&!h.flush;h.bypass=!!h.check.paths.length;h.jumpFlush=h.flush&&!h.miss
+}
+$('track').max=frames.length-1;$('fwd').hidden=mode!=2
+}
+
+// Detect dependencies only on source operands actually read by the ID instruction.
+function inspectHazard(g){
+ const [F,D,E,M,W]=g.q, enabled=$('fw').checked
+ const match=o=>o?.D?['rs','rt'].filter((_,i)=>D?.src[i]===o.D):[]
+ const X=match(E),Y=match(M),Z=match(W)
+ const hitX=+!!X.length,hitM=+!!Y.length,exLoad=+!!E?.L
+ const hazard=enabled?hitX&&exLoad:hitX||hitM
+ const paths=[]
+ for(const [i,code] of [g.fa,g.fb].entries()){
+  if(code==='00'||E?.src[i]==null)continue
+  const producer=code==='10'?M:W
+  paths.push((code==='10'?'MEM':'WB')+' → EX.'+(i?'B':'A')+'（$'+producer.D+' = '+(i?E.b:E.a)+'）')
+ }
+ return {X,Y,Z,hitX,hitM,exLoad,hazard,paths,enabled}
+}
+function eventJump(kind){
+ const i=frames.findIndex((h,j)=>j>t&&h[kind])
+ U='Hazard';sig='';pinned=false
+ seek(i<0?frames.findIndex(h=>h[kind]):i)
+}
+function renderHazards(g){
+ const [F,D,E,M,W]=g.q,{stall,flush,miss,fa,fb}=g
+ const {X,Y,Z,hitX,hitM,exLoad,hazard,paths,enabled}=g.check
+ const events=[['stall','阻塞','hold'],enabled?['bypass','前推','pass']:['wbBypass','WB→ID 旁路','pass'],['miss','误判','kill'],['jumpFlush','跳转冲刷','kill']]
+ $('events').innerHTML=events.map(([key,title,css])=>{
+  const all=frames.filter(h=>h[key])
+  if(!all.length)return ''
+  const next=all.find(h=>h.cycle>g.cycle)||all[0]
+  return '<button class="'+css+'" data-kind="'+key+'" onclick="eventJump(this.dataset.kind)" title="点击定位，重复点击循环查看">'+title+' → C'+next.cycle+'</button>'
+ }).join(' ')
+ let note=[]
+ if(flush){
+  note.push('<b class="kill">'+(miss?'分支预测错误':'无条件跳转')+'</b>EX '+E.asm+'，PC 重定向至 0x'+hex(4*(E.go?E.target:E.p+1))+'。丢弃 IF、ID 两条指令，清空 IF/ID 和 ID/EX。')
+ }else{
+  const deps=[[E,X,'EX'],[M,Y,'MEM']].filter(([,ids])=>ids.length).map(([o,ids,stage])=>stage+' 的 '+o.m+' 写 $'+o.D+' → ID 的 '+D.m+' 读 '+ids.join('/')+'=$'+o.D)
+  if(deps.length)note.push('<b class="'+(stall?'hold':'pass')+'">RAW 写后读</b>'+deps.join('；')+'。')
+  if(stall)note.push(enabled?'lw 数据尚未就绪，等待一拍。':'EX 前推关闭，等待写入者进入 WB。')
+  else if(deps.length)note.push('无需阻塞，可通过前推取数。')
+  if(Z.length)note.push('WB → ID 同拍旁路 $'+W.D+' = '+W.v+'。')
+ }
+ if(paths.length)note.push('<b class="pass">本拍前推</b>'+paths.join('、'))
+ if(frames[t-1]?.stall)note.push('上一拍阻塞产生的气泡进入 EX，较早指令继续前进。')
+ if(frames[t-1]?.flush)note.push('错误路径已清空，IF 从目标地址重新取指。')
+ $('reason').innerHTML=note.join(' ')||'本拍无阻塞或冲刷。点击上方事件，查看冲突发生前后的指令。'
+ $('logic').innerHTML='hitX='+hitX+'　hitM='+hitM+'　'+(enabled?'hitX &amp; exLoad = '+hitX+' &amp; '+exLoad:'hitX | hitM = '+hitX+' | '+hitM)+' = '+hazard+'　<b class="'+(stall?'hold':'')+'">stall_ID='+ +stall+'</b>　<b class="'+(flush?'kill':'')+'">flush='+ +flush+'</b>　'+(flush?'PC 重定向 · 两级清空':stall?'PC、IF/ID 保持 · ID/EX 清空':'PC、IF/ID、ID/EX 正常更新')
+ function cell(h,o,j){
+  let css='',label=o?.asm||'—'
+  if(!o){
+   const src=frames[h.cycle-1-(j-2)-1],later=frames[h.cycle-1-j]
+   if(j>=2&&(src?.stall||src?.flush)||j>=1&&later?.flush){
+    css='bubble';label=(j>=2&&src?.stall?'阻塞':'冲刷')+'气泡'
+   }
+  }else if(h.flush&&j<2){css='kill';label='<del>'+label+'</del> ×'}
+  else if(h.stall&&j<2){css='hold';label+=' ∥'}
+  else if(h.stall&&(j===2&&h.check.hitX||j===3&&h.check.hitM)){css='hold'}
+  else if(j===2&&h.bypass||j===3&&[h.fa,h.fb].includes('10')||j===4&&[h.fa,h.fb].includes('01'))css='pass'
+  return '<td class="'+css+'" title="'+(o?'PC 0x'+hex(4*o.p):label)+'">'+label+'</td>'
+ }
+ const rows=frames.slice(Math.max(0,t-1),t+2)
+ $('timeline').innerHTML='<table><thead><tr><th>时钟</th>'+names.map(n=>'<th>'+n+'</th>').join('')+'</tr></thead><tbody>'+rows.map(h=>'<tr class="'+(h===g?'now':'')+'" onclick="seek('+(h.cycle-1)+')"><td>C'+h.cycle+'</td>'+h.q.map((o,j)=>cell(h,o,j)).join('')+'</tr>').join('')+'</tbody></table>'
+}
+function guideSeek(i){
+ seek(i)
+ document.querySelector('main').scrollIntoView({block:'start'})
+}
+function instructionLayout(field){return field?.J?[['op',6],['target',26]]:field?.R||field?.N?[['op',6],['rs',5],['rt',5],['rd',5],['shamt',5],['func',6]]:[['op',6],['rs',5],['rt',5],['imm',16]]}
+function guideCode(o,m){
+ if(!o&&m!=='nop')return ''
+ const word=o?.w??0
+ let offset=0
+ const fields=instructionLayout(o||{N:true}).map(([name,width])=>{
+  const bits=bin(word>>>0,32).slice(offset,offset+width)
+  offset+=width
+  return '<span title="'+name+' ['+(32-offset+width-1)+':'+(32-offset)+']"><small>'+name+' · '+width+'</small><code>'+bits+'</code></span>'
+ }).join('')
+ return '<div class="machine">'+fields+'</div>'
+}
+function renderGuide(g){
+ const entries=[
+ ['addi','rt, rs, imm','加立即数。用 rs 的值加上常数，写入 rt。也可配合 $0 给寄存器赋值。'],
+ ['add','rd, rs, rt','加法。把 rs 和 rt 的和写入 rd。'],
+ ['sub','rd, rs, rt','减法。用 rs 减去 rt，差写入 rd。'],
+ ['myadd','rd, rs, rt','自定义加法。两数相加后再加 K，写入 rd。当前 K = '+K+'。'],
+ ['sw','rt, off(rs)','存一个字。将 rt 的 32 位数据写入地址 rs + off，寄存器不变。'],
+ ['lw','rt, off(rs)','取一个字。从地址 rs + off 读取 32 位数据，写入 rt。'],
+ ['beq','rs, rt, off','相等则分支。两数相等时跳到 PC + 4 + off × 4，否则执行下一条。'],
+ ['j','target','无条件跳转。目标字段左移 2 位，再拼接 PC + 4 的高 4 位。'],
+ ['nop','','空操作。顺序执行，不写寄存器或内存。']
+ ]
+ function result(o){
+  if(o.N)return '无写入'
+  if(o.J)return 'PC → 0x'+hex(4*o.target)
+  if(o.B)return o.a+(o.go?' = ':' ≠ ')+o.b+'，'+(o.go?'跳至':'顺序至')+' 0x'+hex(4*(o.go?o.target:o.p+1))
+  if(o.S)return 'DM['+(o.z>>>2)+'] ← '+o.b
+  if(o.L)return '$'+o.D+' ← DM['+(o.z>>>2)+'] = '+o.v
+  return '$'+o.D+' ← '+o.a+(o.m=='sub'?' − ':' + ')+(o.y<0?'('+o.y+')':o.y)+(o.m=='myadd'?' + '+K:'')+' = '+o.z
+ }
+ $('guideRows').innerHTML=entries.map(([m,fmt,desc])=>{
+  const tags=g.q.map((o,j)=>o?.m===m?'<span class="stage">'+(mode===1?'S'+j:names[j].split(' ')[0])+'</span>':'').join('')
+  // Use the first committed example, so speculative instructions never supply the result.
+  const o=mode===2?frames.find(h=>h.q[4]?.m===m)?.q[4]:frames.find(h=>h.x.m===m)?.x
+  const index=o?frames.findIndex(h=>mode===2?h.q[1]?.p===o.p&&!h.flush:h.x===o):-1
+  const example=o&&index>=0?'<button onclick="guideSeek('+index+')" title="定位到 PC 0x'+hex(o.p*4)+'">'+o.asm+'</button>':m==='nop'?'nop（标准编码，本程序未执行）':'本程序未执行'
+  return '<tr class="'+(tags?'live':'')+'"><td><b>'+m+'</b>'+tags+'</td><td><code>'+m+' '+fmt+'</code></td><td>'+desc+'</td><td>'+example+guideCode(o,m)+'</td><td><code>'+(o?result(o):'—')+'</code></td></tr>'
+ }).join('')
+}
+const outputs={
+ rsUsed:['读 rs','ID · 冒险检测','忽略 rs 的相关性，不因该字段匹配而停顿。','指令要读 rs。检查 EX、MEM 的目的寄存器是否与它冲突。'],
+ rtUsed:['读 rt','ID · 冒险检测','无需读取 rt 的旧值。addi、lw 把 rt 当作目的寄存器。','检查 rt 的读依赖。它可提供运算数、比较值或 sw 的待存数据。'],
+ rdSel:['目的选择','ID · dst_ID','选 rt [20:16]。只有 wr=1 时才可能写回。','选 rd [15:11] 作为目的寄存器。'],
+ immSel:['B 口选择','EX · ALU 输入 B','选 srcB_EX。默认取 ID/EX 锁存的 rt 值，开启 EX 前推后也可取 MEM 或 WB 的结果。','选符号扩展到 32 位的立即数，用于加立即数或计算访存地址。'],
+ wr:['写寄存器','WB · 写回','禁止本指令写寄存器。','请求写回。仅当 run=1、WB 有效且目的寄存器非 $0 时实际写入。'],
+ load:['加载','MEM · 读数选择','写回候选值取 ALU 结果，是否写回由 wr 决定。','读数据 RAM，选择读出的 32 位数据送往 WB。紧邻的使用者可能需要等待。'],
+ store:['存储','MEM · RAM 写使能','不写数据 RAM。','请求把 srcB_EX 锁存的值写到 ALU 计算的地址。仅在 run=1 且 MEM 有效时写入。'],
+ beq:['条件分支','EX · 分支校验','不执行 beq 的预测校验。','比较 EX 的两个操作数 A、B，相等才跳转。实际方向与预测不符时重定向并冲刷。'],
+ jump:['直接跳转','EX · PC 选择','不请求 j 跳转，仍可能由分支纠正 PC。','有效的 j 选择拼接出的目标地址，并清空 IF/ID、ID/EX。'],
+ custom:['附加常数','EX · ALU 输出','保留基础 ALU 结果。','myadd 在基础和上再加 K。工程 RTL 固定 K=7。'],
+ sub:['加减选择','ID · ALUDec → EX','ctrl=0010，实验三 OP=0100，执行加法。若结果未被使用则无副作用。','ctrl=0110，实验三 OP=0101，执行减法。beq 同时直接比较 A、B，不写回差值。']
+}
+const mainKeys=Object.keys(outputs)
+function mainBits(w){
+ const op=w>>>26,func=w&63,shamt=(w>>>6)&31
+ const bits=Object.fromEntries(mainKeys.map(k=>[k,0]))
+ const set=(...keys)=>keys.forEach(k=>bits[k]=1)
+ switch(op){
+ case 0:if([32,33,34,35].includes(func)){set('rsUsed','rtUsed','rdSel','wr');bits.sub=(func>>1)&1}break
+ case 8:case 35:set('rsUsed','immSel','wr');bits.load=+(op===35);break
+ case 43:set('rsUsed','rtUsed','immSel','store');break
+ case 4:set('rsUsed','rtUsed','beq','sub');break
+ case 2:set('jump');break
+ case 56:if(func===32&&!shamt)set('rsUsed','rtUsed','rdSel','wr','custom');break
+ }
+ return bits
+}
+const decodeRows=[['add',32],['addu',33],['sub',34],['subu',35],['addi',8<<26],['lw',35<<26],['sw',43<<26],['beq',4<<26],['j',2<<26],['myadd',(56<<26)|32],['nop',0],['其他',-1]]
+let focusSignal='rsUsed'
+function selectBit(key){
+ focusSignal=key
+ if(mode===2){U='MainDec';sig=key}
+ draw()
+}
+function renderDecoder(id){
+ if(mode===2&&U==='MainDec'&&outputs[sig])focusSignal=sig
+ const btn=k=>'<button data-key="'+k+'" onclick="selectBit(this.dataset.key)">'+k+'</button>'
+ const col=k=>k===focusSignal?'focusBit':''
+ $('truth').innerHTML='<thead><tr><th>指令</th><th>匹配条件（二进制）</th>'+mainKeys.map(k=>'<th class="'+col(k)+'">'+btn(k)+'</th>').join('')+'</tr></thead><tbody>'+decodeRows.map(([name,w])=>{
+  const bits=mainBits(w)
+  let rule='op='+bin(w>>>26,6)
+  if(name==='nop')rule='instr 全 0'
+  else if(name==='其他')rule='未匹配以上编码'
+  else if(!(w>>>26)||name==='myadd')rule+=' func='+bin(w&63,6)+(name==='myadd'?' shamt=00000':'')
+  return '<tr class="'+(id?.m===name?'idNow':'')+'"><td><b>'+name+'</b></td><td>'+rule+'</td>'+mainKeys.map(k=>'<td class="'+col(k)+(bits[k]?' high':' low')+'">'+bits[k]+'</td>').join('')+'</tr>'
+ }).join('')+'</tbody>'
+ $('definitions').innerHTML=mainKeys.map(k=>'<tr class="'+(focusSignal===k?'selected':'')+'"><td>'+btn(k)+' '+outputs[k][0]+'</td>'+outputs[k].slice(1).map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')
+ const d=outputs[focusSignal],v=mainBits(id?.w||0)[focusSignal]
+ const high=decodeRows.filter(([,w])=>mainBits(w)[focusSignal]).map(([m])=>m).join('、')
+ $('reading').textContent=focusSignal+'（'+d[0]+'）在 '+high+' 时为 1。'+(id?'当前 ID 为 '+id.asm+'，'+focusSignal+'='+v+'。'+d[2+v]:mode===2?'当前 ID 为空，主译码输出全 0。':'切换到五级流水线可跟随 ID 级查看当前值。')
+}
+function draw(){
+let g=frames[t],{q,k,x,cycle,stall,flush,fa,fb}=g,[F,D,E,M,W]=q,P=mode==2,T=mode==1,id=P?D:x,ex=P?E:x,wb=P?W:x,mem=P?M:x
+$('haz').hidden=$('timeline').hidden=!P
+$('steps').style.display=P?'none':'flex'
+if(P)renderHazards(g)
+let pc=4*(x?.p||0),fetch=T&&k==0,dec=T&&k==1,exec=T&&k==2
+let c=id?.c||{RegDst:0,ALUSrc:0,MemtoReg:0,RegWrite:0,MemWrite:0,Branch:0,Jump:0,ALUOp:'00'}
+let groups={MainDec:{...c},ALUDec:{ALUControl:ex?.ac||'0000',OP:({'0010':'0100','0110':'0101','1000':'1000'})[ex?.ac]||'XXXX',Zero:ex&&!ex.J?+!ex.z:'X',PCSrc:+!!(ex?.B&&!ex.z)}}
+if(T){
+groups.MainDec={RegDst:c.RegDst,MemtoReg:c.MemtoReg,RegWrite:+!!(W&&x.D),MemWrite:+!!(M&&x.S),ALUOp:exec?c.ALUOp:'00'}
+groups.FSM={IRWrite:+fetch,PCWrite:+(fetch||exec&&x.J),PCWriteCond:+(exec&&x.B),PCSource:exec&&x.J?'10':exec&&x.B?'01':'00',ALUSrcA:+exec,ALUSrcB:fetch?'01':dec?'11':exec&&x.I?'10':'00'}
+if(!exec)groups.ALUDec={ALUControl:'0010',OP:'0100',Zero:+!((fetch?pc+4:dec?pc+4+x.i*4:x.a+x.b)|0)}
+}
+if(P){
+groups.MainDec=mainBits(id?.w||0)
+let sub=groups.MainDec.sub
+groups.ALUDec={ctrl:sub?'0110':'0010'}
+groups.Hazard={hitX:g.check.hitX,hitM:g.check.hitM,exLoad:g.check.exLoad,data_hazard_ID:g.check.hazard,ForwardA:fa,ForwardB:fb,Stall:+stall,FlushIFID:+flush,FlushIDEX:+(flush||stall),predict_taken_IF:+g.pred,mispredict_EX:+g.miss,flush_out:+flush,wb_en_out:+!!W?.D,store_en_MEM:+!!M?.S}}
+let val=groups[U][sig],mux={rdSel:['rt','rd'],immSel:['srcB_EX','imm'],load:['ALU 结果','RAM 读数'],custom:['基础结果','基础结果 + '+K],sub:['加法','减法'],RegDst:['rt','rd'],ALUSrc:['RD2','SignImm'],MemtoReg:['ALUOut','内存数据'],Jump:['分支选择结果','跳转地址'],PCSrc:['PC + 4','分支目标'],PCSource:['ALU 结果','ALUOut','跳转地址'],ALUSrcA:['PC','A'],ALUSrcB:['B','常数 4','SignImm','SignImm << 2'],ForwardA:['寄存器','MEM/WB','EX/MEM'],ForwardB:['寄存器','MEM/WB','EX/MEM']}
+let meaning={hitX:val?'ID 需要 EX 将写入的数据':'ID 与 EX 无读写依赖',hitM:val?'ID 需要 MEM 将写入的数据':'ID 与 MEM 无读写依赖',exLoad:val?'EX 正在执行 lw':'EX 没有执行 lw',data_hazard_ID:val?'请求阻塞，冲刷优先':'无需等待',Stall:val?'冻结 PC 和 IF/ID，清空 ID/EX':'不阻塞',FlushIFID:val?'取消当拍取指':'不清空 IF/ID',FlushIDEX:val?'下一拍 EX 插入气泡':'不清空 ID/EX',ctrl:val=='0110'?'SUB · OP 0101':'ADD · OP 0100',ALUOp:{'00':'加法','01':'减法','10':'按 funct 译码','11':'MYADD'}[val],ALUControl:({'0010':'ADD','0110':'SUB','1000':'MYADD'})[val],OP:({'0100':'ADD','0101':'SUB','1000':'MYADD'})[val],Zero:val?'结果为零':'结果非零',Branch:val?'与 Zero 相与':'不采用分支',PCWriteCond:val?'由 Zero 决定写入':'关闭条件写入'}
+let desc=String(val).includes('X')?'无关位，输出不被使用':mux[sig]?'选中 '+mux[sig][parseInt(val,2)]:meaning[sig]||(val?'使能':'关闭')
+renderDecoder(P?id:null)
+if(P&&U==='MainDec'&&outputs[sig])desc=outputs[sig][1]+'。'+outputs[sig][2+val]
+let obj=U=='Hazard'?E:P?id:U=='ALUDec'?ex:id
+$('unit').textContent=U+'　'+({MainDec:'主译码',ALUDec:P?'ID 运算译码':'运算与判定',FSM:'状态控制',Hazard:'冒险控制'})[U]
+$('bits').innerHTML='<code>'+(obj?obj.asm+'<br>0x'+hex(obj.w)+'<br>Op '+bin(obj.op,6)+' · f '+bin(obj.f,6):'气泡 · 无有效指令')+'</code>'
+$('signals').innerHTML=Object.entries(groups[U]).map(([s,v])=>'<button class="'+(sig==s?'on':'')+'" onclick="sig=sig==this.dataset.s?\'\':this.dataset.s;draw()" data-s="'+s+'">'+s+(P&&U==='MainDec'?'<em>'+outputs[s][0]+'</em>':'')+' <span style="font:12px Consolas;color:#64748b">'+String(v).length+' bit</span><b>'+v+'</b></button>').join('')
+$('note').textContent=sig?(P&&U!='Hazard'?'ID 输出 → ':'')+sig+' = '+val+' · '+String(val).length+' bit　'+desc+(P&&['ctrl','custom','immSel','beq','jump','wr','store','load'].includes(sig)?'。图示控制去向，当前 EX、MEM 和 WB 仍执行各自指令。':''):'点击信号查看控制去向。'+(P?'当前周期各级指令不同。':'紫色单元可切换查看。')
+$('count').textContent='CLK '+cycle+' / '+frames.at(-1).cycle+'   ·   '+(t+1)+' / '+frames.length
+$('track').value=t;$('prev').disabled=!t;$('next').disabled=t==frames.length-1
+let opt=[...$('pick').options].filter(o=>+o.value<=t).pop();if(opt)$('pick').value=opt.value
+$('steps').innerHTML=names.map((n,j)=>'<button '+(P||!frames.some(h=>h.x===x&&h.k==j)?'disabled':'')+' class="'+(k==j||P&&q[j]?'on':'')+'" onclick="seek('+frames.findIndex(h=>h.x===x&&h.k==j)+')">'+(T?'S'+j+' · ':'')+n+'<small>'+(P?q[j]?.asm||'—':k==j?'当前':frames.some(h=>h.x===x&&h.k==j)?'可跳转':'跳过')+'</small></button>').join('')
+$('regs').innerHTML=g.r.map((v,j)=>'<span style="color:'+(W?.D==j+9?'#078569':'inherit')+'">'+ (j==7?'$s0':'$t'+(j+1))+' <b>'+v+'</b></span>').join('')+'<span>DM['+(project()?1:0)+'] <b>'+g.dm+'</b></span>'
+function explain(o,j){return ['PC '+hex(4*o.p)+' → '+hex(o.w),o.N?'NOP · 禁止写入':o.J?'目标 '+hex(o.target*4):'A = '+o.a+'，B = '+o.b,o.J?'跳转至 '+hex(4*o.target):o.N?'NOP':o.a+(o.ac=='0110'?' − ':' + ')+o.y+(o.m=='myadd'?' + K('+K+')':'')+' = '+o.z+(o.B?o.go?'，跳至 '+hex(o.target*4):'，顺序执行':''),o.S?'DM['+(o.z>>>2)+'] ← '+o.b:o.L?(P?'RAM → WB ':'MDR ← ')+o.v:'直通',o.D?'$'+o.D+' ← '+o.v:'无写回'][j]}
+$('info').innerHTML='<strong>'+(P?stall?'暂停 1 拍':flush?g.miss?'分支误判 · 冲刷':'j · 冲刷':'流水执行':x.asm)+'</strong> '+q.map((o,j)=>o?(P?names[j].split(' ')[0]+' ':'')+explain(o,j):'').filter(Boolean).join('　·　')
+if(project())$('regs').innerHTML+=g.low.map((v,i)=>'<span>$'+(i+1)+' <b>'+v+'</b></span>').join('')
+renderGuide(g)
+let field=obj||F||W||M
+let layout=instructionLayout(field)
+let hi=32
+$('fields').innerHTML=field?'<b>'+(P?names[q.indexOf(field)].split(' ')[0]+' · ':'')+hex(4*field.p)+'<br>'+field.m+' · 32 bit</b>'+layout.map(([name,n])=>{
+ hi-=n
+ return '<div style="flex:'+n+'">'+name+' ['+(hi+n-1)+':'+hi+'] · '+n+' 位<br><b>'+bin(field.w>>>hi&((1<<n)-1),n)+'</b></div>'
+}).join(''):'气泡'
+$('stats').textContent=P?'已提交 '+frames.slice(0,t+1).filter(h=>h.q[4]).length+' 条　停顿 '+frames.slice(0,t+1).filter(h=>h.stall).length+' 拍　误判 '+frames.slice(0,t+1).filter(h=>h.miss).length+' 次　'+(g.pred?'预测跳转':'预测顺序')+'　EX · ctrl '+(E?.ac=='0110'?'0110':'0010')+' / custom '+ +(E?.op==56):'指令与数据 32 位　寄存器地址 5 位　立即数 16 → 32 位'
+let art='',nodes='',targets={},blue='#2264da',green='#008865',purple='#7950c8',grey='#9daec2'
+function txt(a,b,s,cls='tiny'){return '<text x="'+a+'" y="'+b+'" class="'+cls+'">'+s+'</text>'}
+function wire(path,on,label='',a,b){
+let color=on?blue:grey
+art+='<path d="M'+path+'" stroke="'+color+'" fill="none" stroke-width="'+(on?3:1.5)+'" marker-end="url(#'+(on?'b':'g')+')"/>'+ (label?txt(a,b,label):'')
+}
+function box(key,a,b,w,h,label,sub,on,signals='',hot=false){
+if(P)signals+=' '+({rf:'wr wb_en_out rsUsed rtUsed hitX hitM',ir:'data_hazard_ID',dest:'rdSel',B:'immSel',dm:'store store_en_MEM',wb:'',memsel:'load',alu:'ctrl custom exLoad',zero:'beq mispredict_EX',pcsel:'jump predict_taken_IF flush_out',ALUDec:'sub'}[key]||'')
+let selected=signals.split(' ').includes(sig)&&sig,enabled=selected&&!String(val).includes('X')&&(mux[sig]||meaning[sig]&&sig!='Zero'&&sig!='Branch'||+val)
+let col=hot?purple:selected?enabled?green:grey:on?blue:grey
+targets[key]=[a+w/2,b,h]
+signals.split(' ').forEach(s=>targets[s]=targets[key])
+nodes+='<g '+(hot?'class="hot" ondblclick="pinned=false" tabindex="0" onmouseenter="if(!pinned)unit(\''+key+'\')" onclick="pinned=true;unit(\''+key+'\')" onfocus="unit(\''+key+'\')"':'')+'><rect x="'+a+'" y="'+b+'" width="'+w+'" height="'+h+'" rx="8" fill="'+(hot?U==key?'#dfd3ff':'#f5f0ff':enabled?'#d8f8ea':on&&!selected?'#e5f0ff':'#fff')+'" stroke="'+col+'" stroke-width="'+(on||selected?2.5:1.5)+'"/>'+txt(a+w/2,b+h/2+(sub?-5:5),label,'')+(sub?txt(a+w/2,b+h/2+16,sub):'')+'</g>'
+}
+if(P)for(let [a,n] of [[245,'IF/ID'],[530,'ID/EX'],[775,'EX/MEM'],[947,'MEM/WB']])art+='<path d="M'+a+' 122V434" stroke="#dae3f0" stroke-width="9"/>'+txt(a,452,n+' · '+({245:66,530:188,775:105,947:71})[a])
+box('MainDec',315,22,130,64,'MainDec',id?'Op '+bin(id.op,6):'—',U=='MainDec','',true)
+box('ALUDec',620,22,130,64,'ALUDec',P?'sub '+groups.MainDec.sub:'ALUOp '+(T?groups.MainDec.ALUOp:ex?.c.ALUOp||'—'),U=='ALUDec','ALUOp',true)
+if(mode)box(T?'FSM':'Hazard',828,22,142,64,T?'FSM':'Hazard',T?'S'+k:stall?'STALL':flush?'FLUSH':fa+' / '+fb,true,'',true)
+wire('445 54H620',D||E,P?'sub · 1':'ALUOp · 2',530,46)
+wire('225 186H267V54H315',D,'op,func · 6',270,111)
+box('pc',24,186,74,78,'PC · 32',F?hex(F.p*4):T?hex(fetch?pc:pc+4):'—',F||flush,'PCWrite Stall')
+box('im',141,158,84,128,P?'IM 64×32':'IM · 32',F?hex(F.w):'IMem',F)
+wire('98 225H141',F,P?'6':'10',119,217)
+box('rf',336,165,118,133,'寄存器文件',D&&!D.J?'$'+D.s+' / $'+D.h:'32 × 32',D||W?.D,'RegWrite')
+wire('225 207H336',D,'rs,rt · 5',282,199)
+box('ir',247,253,65,41,T?'IR':'Instr','',D,'IRWrite FlushIFID')
+wire('225 264H247',D||F)
+box('dest',338,341,110,57,P?'rdSel · 1':'RegDst · 1',id?.D?'$'+id.D:'—',D?.D,'RegDst')
+wire('280 294V370H338',D?.D,'rt / rd',302,362)
+wire('392 341V298',W?.D,'WA3 · 5',425,324)
+box('imm',485,341,116,57,'扩展 16→32',id?hex(id.i):'—',D?.I||D?.B)
+wire('264 294V416H505V398',D?.I||D?.B,'imm [15:0]',389,430)
+box('A',484,152,88,52,T?'A  /  PC':P&&g.check.enabled?'转发 A':'SrcA',E?T&&!exec?'PC':E.a+'':'—',E,'ForwardA ALUSrcA FlushIDEX')
+wire('454 178H484',E||D)
+box('B',549,234,84,68,T?'ALUSrcB':P?'B / immSel':'ALUSrc',E?E.S&&P?'B '+E.b+' i '+E.i:E.y+'':fetch?'4':dec?'imm × 4':'—',E||fetch||dec,'ALUSrc ALUSrcB ForwardB')
+wire('454 255H549',D||E&&!E.I,'RD2 · 32',500,247)
+wire('570 341V302',E?.I||dec)
+box('alu',669,168,89,119,'ALU · 32',fetch?hex(pc+4):dec?hex(pc+4+x.i*4):E&&!E.J?hex(E.z):'—',E&&!E.J||fetch||dec,'ALUControl OP')
+wire('572 178H608V191H669',E||fetch||dec)
+wire('633 266H669',E||fetch||dec)
+box('zero',680,338,90,52,P?'A = B':'Zero ∧ B',ex?.B?'taken '+ +ex.go:'—',E?.B,'Zero Branch PCWriteCond')
+wire('723 287V338',E?.B,P?'eq · 1':'Zero · 1',749,319)
+box('dm',802,156,108,139,P?'DM 4096×32':'DM · 32',M?.S?'写 '+M.b:M?.L?'读 '+M.v:'DM',M?.S||M?.L,'MemWrite')
+wire('758 203H802',M?.S||M?.L,P?'12':'32',780,196)
+wire('472 255V318H856V295',M?.S,'WD · 32',801,312)
+box('wb',957,180,91,93,P?'WB · 32':'MemtoReg',P&&W?.D?hex(W.v):!P&&W?.D?hex(W.v):'—',W?.D,'MemtoReg')
+if(P){
+box('memsel',916,185,24,88,'M',M?+M.L+'':'—',M?.D,'load')
+wire('940 227H957',M?.D)
+wire('910 204H916',M?.L,'32',914,176)
+wire('761 203V362H925V273',M?.D&&!M.L,'ALUOut · 32',854,355)
+}else{
+wire('910 204H957',(P?M:W)?.L,T?'MDR':'32',933,195)
+wire('761 203V362H926V251H957',(P?M:W)?.D&&!(P?M:W)?.L,'ALUOut · 32',854,355)
+}
+wire('1002 273V475H322V278H336',W?.D,'WD3 · 32 / '+(W?.D?hex(W.v):'32 bit'),648,468)
+box('plus',118,337,91,56,T?'ALU + 4':'PC + 4',F?hex(F.p*4+4):'—',F)
+wire('110 225V364H118',F)
+box('pcsel',16,327,78,73,T?'PCSrc':'PC 选择',P?flush?'重定向':stall?'保持':g.pred?'预测跳':'顺序':ex?.go?'目标':'顺序',F||E?.go,'PCSrc PCSource Jump')
+wire('118 376H94',F&&(P?!flush&&!stall&&!g.pred:!ex?.go))
+wire('54 327V264',F||E?.go)
+wire('725 390V443H55V400',P?flush:E?.go,'分支 / 跳转',170,436)
+if(P&&g.check.enabled){wire('789 203V132H531V152',fa=='10','EX/MEM',619,125);if(fb=='10')wire('789 203V132H585V234',true);if(fa=='01')wire('1018 273V411H646V217H529V204',true);wire('1018 273V411H622V302',fb=='01','MEM/WB',823,405)}
+
+let overlay=''
+if(P){
+ const color=flush?'#c33150':'#bc6500'
+ if(stall||flush){
+  art+='<path d="M899 86V100H60V186 M245 100V431 M530 100V431" fill="none" stroke="'+color+'" stroke-width="3" stroke-dasharray="7 4"/>'
+  for(const [cx,action] of [[60,flush?'PC 重定向':'PC 保持'],[245,flush?'IF/ID 清空':'IF/ID 保持'],[530,'ID/EX 清空']]){
+   nodes+='<rect x="'+(cx-53)+'" y="102" width="106" height="24" rx="5" fill="'+color+'"/><text x="'+cx+'" y="119" style="fill:white">'+action+'</text>'
+  }
+ }
+ if(P&&g.bypass){
+  for(const [j,code] of [fa,fb].entries()){
+   if(code==='00'||E?.src[j]==null)continue
+   const path=code==='10'?(j?'789 203V132H585V234':'789 203V132H531V152'):(j?'1018 273V411H622V302':'1018 273V411H646V217H529V204')
+   art+='<path d="M'+path+'" stroke="#008865" fill="none" stroke-width="4" marker-end="url(#fwdArrow)"/>'
+  }
+ }
+}
+
+if(sig&&targets[sig]){
+let [a,b]=targets[U],[u,v]=targets[sig],mid=102
+let active=!String(val).includes('X')&&(mux[sig]||+val||['ALUOp','OP','ALUControl'].includes(sig))
+overlay='<path d="M'+a+' 86V'+mid+'H'+u+'V'+v+'" stroke="'+purple+'" stroke-width="2.6" fill="none" stroke-dasharray="6 3"/><circle cx="'+u+'" cy="'+v+'" r="5" fill="'+(active?green:grey)+'"/>'
+if(sig=='ALUOp'||sig=='sub'){overlay='<path d="M445 54H620" stroke="#7950c8" stroke-width="3" stroke-dasharray="6 3"/>';u=533;v=64}let left=Math.max(4,Math.min(868,u-95)),top=v-32
+overlay+='<rect x="'+left+'" y="'+top+'" width="190" height="25" rx="6" fill="'+purple+'"/><text style="fill:white" x="'+(left+95)+'" y="'+(top+17)+'">'+sig+' = '+val+' / '+String(val).length+'b</text>'
+}
+$('map').innerHTML='<defs><marker id="fwdArrow" markerWidth="5" markerHeight="5" refX="5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#008865"/></marker>'+[blue,grey].map((col,i)=>'<marker id="'+(i?'g':'b')+'" markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="'+col+'"/></marker>').join('')+'</defs>'+art+nodes+'<g pointer-events="none">'+overlay+'</g>'
+}
+let pinned=false;function unit(u){if(U!=u){U=u;sig='';draw()}}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ 播放'}
+function seek(j){stop();t=Math.max(0,Math.min(frames.length-1,+j));draw()}
+function start(){if(timer)return stop();if(t==frames.length-1)seek(0);$('play').textContent='Ⅱ 暂停';timer=setInterval(()=>{t++;draw();if(t==frames.length-1||mode==2&&$('breakpoint').checked&&(frames[t].stall||frames[t].flush))stop()},+$('speed').value)}
+function init(i=mode){pinned=false;mode=i;U='MainDec';sig='';$('modes').innerHTML=['单周期','多周期 FSM','五级流水线'].map((s,j)=>'<button class="'+(i==j?'primary':'')+'" onclick="init('+j+')">'+s+'</button>').join(' ');build();seek(0)}
+$('prev').onclick=()=>seek(t-1);$('next').onclick=()=>seek(t+1);$('reset').onclick=()=>seek(0);$('play').onclick=start
+$('speed').onchange=()=>{if(timer){stop();start()}}
+$('track').oninput=$('pick').onchange=e=>seek(e.target.value)
+for(let a of ['num','fw','rom'])$(a).onchange=()=>{if(a=='rom'&&!project())$('num').value=11;init()}
+$('fw').checked=false
+init(2)
+</script></html>
+
+

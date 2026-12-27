@@ -1,0 +1,129 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MOS 电路实验室 · 节点电压</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f3;color:#183641;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1190px;margin:auto;padding:18px}header{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:14px}h1{margin:0;font-size:25px}small{color:#536b76}nav,#pick,.tools{display:flex;gap:7px;flex-wrap:wrap}button,a{border:1px solid #d2dfdf;background:white;padding:8px 13px;border-radius:9px;color:#1a4954;font:inherit;font-size:15px;cursor:pointer;text-decoration:none}button.on{background:#115b61;color:white;border-color:#115b61}button:hover{border-color:teal}article{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin:15px 0}section{background:white;border-radius:17px;padding:18px;min-width:0;box-shadow:0 3px 10px #2342}h2{font-size:18px;margin:0 0 9px}.diagram{background:radial-gradient(#d4e3e5 .8px,transparent .9px) 0 0/16px 16px;border-radius:12px;margin:6px 0}svg{width:100%;display:block;max-height:64vh}svg text{font-family:"Noto Sans CJK SC",sans-serif}#controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}input{width:100%;display:block;accent-color:#007c76;margin:7px 0;height:21px}output{float:right;font-weight:bold;font-variant-numeric:tabular-nums}.tip{background:#fff3df;padding:12px 14px;border-radius:10px;margin:12px 0}.box{background:#eff7f6;padding:14px;border-radius:12px;margin:12px 0}.eq{font-size:17px;font-weight:650;font-variant-numeric:tabular-nums;margin:10px 0}#summary{color:#075b58;font-weight:600}#pick button{padding:5px 10px}.delta{color:#8e4598;font-size:14px}details{margin:15px 0}summary{cursor:pointer}p{margin:8px 0}#back{margin-left:auto}footer{font-size:14px;color:#47626d}b{color:#006761}.compact{font-size:14px}
+@media(max-width:830px){article{display:block}section{padding:12px;margin-bottom:12px}main{padding:9px}svg{max-height:none}button{font-size:14px;padding:6px 10px}#controls{font-size:14px}header{gap:6px}h1{font-size:21px}}
+</style>
+<main><header><h1>MOS 电路实验室</h1><small>直流工作点　/　拖动滑块，点选管子</small><a id="back" href="index.html">回到目录</a></header>
+<nav></nav><article><section><h2 id="name"></h2><div class="diagram" id="drawing"></div><div id="summary"></div><div id="controls"></div><div class="tools"><button id="snap">记住当前值</button><button id="clear">清除对比</button><button id="reset">恢复初值</button><button id="try">试一试</button></div><div class="tip" id="guide"></div></section>
+<section><h2>把电压表接到哪两端？</h2><div id="pick"></div><div id="meter"></div><div id="why"></div></section></article>
+<footer>图中节点电位均相对地。蓝色为栅 G，橙色为漏 D，绿色为源 S，紫色 Δ 是相对记录点的变化。颜色随选中的管子切换，同一条理想导线上的点等电位。电流按常规方向标注。
+<details><summary>模型、单位与适用条件</summary><p>静态长沟道增强型 MOS，电源 1.8 V。忽略体效应、沟道长度调制、亚阈值电流和栅极漏电。前三个电路 VTH = 0.50 V，其余阈值幅值 0.45 V。NMOS 用 u = VGS − VTH、v = VDS，PMOS 用 u = VSG − |VTH|、v = VSD。u ≤ 0 时电流取零；0 ≤ v &lt; u 时电流幅值 k(uv − v²/2)；v ≥ u &gt; 0 时为 ku²/2。k 用 mA/V²，R 用 kΩ。内部计算保留未舍入值。箭头旁的电压差取正端电位减负端电位，比较点不代表瞬态过程。</p><p>差分对与五管 OTA 的尾管采用固定 0.60 V 栅偏置，k₅ = 17.778 mA/V²（计算取 0.4/0.15²）。若尾管离开饱和区，按实际工作区重求电流。五管 OTA 输出接理想测试电压源，用来扫描输出余量，不预测浮空输出电压。仅供分析直流机制。</p></details></footer></main>
+<script>
+const $=s=>document.querySelector(s),C=['#175cb5','#b4540a','#007865'],N='#193844',P='#8c3aa3'
+const configs=[
+['单管','栅不动，只改变漏极电位',[['栅极 VＧ',0,1.8,.01,.9],['漏极 VＤ',0,1.8,.01,.8],['源极 VＳ',0,.6,.01,0]],[.9,.15,0],'保持栅极 0.90 V，把漏极降到 0.15 V。看 VGS 与 VDS 哪一个改变。再抬高源极，观察两个差值一起变化。','G、D、S 由独立理想电压源设定。漏端电位不能低于源端，滑块会联动限制。k = 2。'],
+['共源级','输入升高，为什么漏极反而下降？',[['栅极输入',0,1.8,.01,.9],['漏极电阻',1,15,.25,5]],[.9,10],'先记住 5 kΩ 时的漏电位，再试 10 kΩ。栅、源都没动，为什么饱和条件变了？','电源到漏极之间隔着 RD。漏电流越大，电阻压降越大，VD = 1.8 − ID·RD。源接地，漏电位就是 VDS。k = 2。'],
+['源跟随器','输出换到源极，VGS 还等于输入吗？',[['栅极输入',0,1.8,.01,1.2],['源极电阻',1,15,.25,5]],[1.5,5],'把栅极抬高 0.30 V，看源极跟着抬高多少。漏极由电源固定，为什么 VDS 变小了？','电流增大后，VS = ID·RS 一起上升，抵消部分栅压增量。VGS 等于栅极电位减源极电位。此例 VD 固定为 1.8 V，VG 不超过电源，所以导通后满足饱和条件。k = 2。'],
+['电流镜','栅源电压一样，漏源电压呢？',[['参考电流',25,180,5,100],['负载电阻',1,20,.25,5],['镜像倍数',1,4,1,2]],[100,10,2],'点选 M₂，再试 10 kΩ。比较 M₁ 和 M₂ 的漏极电位。只有左管把自己的栅极和漏极短接。','M₁ 调整公共栅压 X，使自身电流等于 Iref。M₂ 与它共栅、共源，但漏极由电阻负载决定。M₁ 的 k = 5，M₂ 的 k 为它的指定倍数。'],
+['差分对','两边一起升高，尾管会发生什么？',[['输入共模',.65,1.55,.01,1],['差模电压',-350,350,5,0]],[.70,0],'先看尾管 M₅，降低共模至 0.70 V。再恢复初值，增大差模输入，比较两边漏极电位的变化。','两边 RD 均为 6 kΩ，输入管 k = 5。V₁ = VCM + vid/2，V₂ = VCM − vid/2。P 是两只输入管的源极，也是尾管的漏极。'],
+['五管 OTA','输出下拉和上拉，谁先离开饱和？',[['输入共模',.80,1.55,.01,1],['输出测试电压',.52,1.8,.01,.9]],[1.5,.9],'保持输出测试电压不变，抬高共模，观察 M₂。再把输出推到 1.70 V，点选 M₄，看 PMOS 的 VSD。','两输入相等，M₁～M₄ 的 k 均为 5。左支 F 同时接两只 PMOS 的栅。输出端用外部测试源钳位，M₄ 和 M₂ 的电流差由测试源承担。']]
+let mode=1,sel=1,val,ref=null,devices,svg
+const f=x=>(Math.abs(x)<.0005?0:x).toFixed(3),v=x=>f(x)+' V',uA=i=>(i*1000).toFixed(1)+' μA',delta=x=>(x>.0005?'+':'')+f(x)+' V'
+function I(k,u,d){return u<=0?0:k*(d>=u?u*u/2:d*(u-d/2))}
+function root(fn,a=0,b=1.8){for(let n=0;n<46;n++){let m=(a+b)/2;if(fn(m)>0)b=m;else a=m}return (a+b)/2}
+function solve(m,[a,b,c]){
+ let D={},th=m<3?.5:.45,s=''
+ function add(j,g,d,l,k,p=false){let e=p?-1:1,h=e*(g-l),t=e*(d-l),u=h-th,z=t-u,i=I(k,u,t);D[j]={g,d,l,k,p,h,t,u,z,i,th,state:u<=1e-9?'截止':Math.abs(z)<1e-8?'饱和边界':z>0?'饱和区':'三极区'}}
+ if(m===0){add(1,a,b,c,2);s='独立设定三端电位　·　ID = '+uA(D[1].i)}
+ if(m===1||m===2){let x=m===1?root(x=>I(2,a-.5,x)-(1.8-x)/b):root(x=>x/b-I(2,a-x-.5,1.8-x));add(1,a,m===1?x:1.8,m===1?0:x,2);s='输出 '+v(x)+'　·　电阻压降 '+v(m===1?1.8-x:x)+'　·　ID = '+uA(D[1].i)}
+ if(m===3){let x=.45+Math.sqrt(2*a/5000),o=root(o=>I(5*c,x-.45,o)-(1.8-o)/b);add(1,x,x,0,5);add(2,x,o,0,5*c);s='目标 '+a*c+' μA　·　实际 '+uA(D[2].i)+'　·　饱和要求 Vo ≥ '+v(x-.45)}
+ if(m>=4){
+ let g=a+(m===4?b/2000:0),h=2*a-g,k=.4/.15**2
+ function net(p,save=false){
+ let branch=g=>root(d=>I(5,g-p-.45,d-p)-(1.8-d)/6,p,1.8)
+ let x=m===4?branch(g):root(d=>I(5,g-p-.45,d-p)-I(5,1.35-d,1.8-d),p,1.8),y=m===4?branch(h):b
+ if(save){add(1,g,x,p,5);add(2,h,y,p,5);add(5,.6,p,0,k);if(m===5){add(3,x,x,1.8,5,true);add(4,x,y,1.8,5,true)}}
+ return I(k,.15,p)-I(5,g-p-.45,x-p)-I(5,h-p-.45,y-p)
+ }
+ let p=root(p=>net(p),0,m===4?1.2:Math.min(b,1.25));net(p,true)
+ s='尾电流 '+uA(D[5].i)+(m===4?'　·　左漏 − 右漏 = '+v(D[1].d-D[2].d):'　·　流向测试源 I₄ − I₂ = '+uA(D[4].i-D[2].i))
+ }
+ return [D,s]
+}
+function line(d,c=N,w=2.5){svg+='<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round"/>'}
+function txt(x,y,t,c=N,size=16,anchor='middle'){svg+='<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+c+'" font-weight="600" text-anchor="'+anchor+'">'+t+'</text>'}
+function dot(x,y,c=N){svg+='<circle cx="'+x+'" cy="'+y+'" r="4" fill="'+c+'"/>'}
+function label(x,y,key,num,keys){
+ let k=keys[sel],color=k?C['gdl'.indexOf(k)]:N,t=key+' '+v(num)
+ svg+='<rect x="'+(x-72)+'" y="'+(y-19)+'" width="144" height="'+(ref&&k?43:27)+'" rx="7" fill="white" stroke="'+color+'"/>'
+ txt(x,y,t,color,16)
+ if(ref&&k)txt(x,y+19,'Δ '+delta(num-ref[sel][k]),P,14)
+}
+function mos(n,x,y,side=-1){
+ let d=devices[n],on=n===sel,q=on?'#006962':N
+ svg+='<g data-n="'+n+'" style="cursor:pointer"><rect x="'+(x-50)+'" y="'+(y-42)+'" width="100" height="84" rx="12" fill="'+(on?'#ddf3ed':'#f0f4f6')+'" stroke="'+(on?q:'#cfdadd')+'"/>'
+ line('M'+x+' '+(y-50)+'v25h'+side*13+'v50h'+(-side*13)+'v25M'+(x+side*22)+' '+(y-23)+'v46M'+(x+side*22)+' '+y+'h'+side*43,q,3)
+ if(d.p)svg+='<circle cx="'+(x+side*28)+'" cy="'+y+'" r="5" fill="white" stroke="'+q+'" stroke-width="2"/>'
+ txt(x-side*23,y+5,'M'+n,q,18);txt(x-side*15,y-24,d.p?'S':'D',on?C[d.p?2:1]:q,13);txt(x-side*15,y+34,d.p?'D':'S',on?C[d.p?1:2]:q,13);txt(x+side*36,y-8,'G',on?C[0]:q,13)
+ svg+='</g>'
+}
+function res(x,y){line('M'+x+' '+y+'l-8 5 16 8 -16 8 16 8 -16 8 8 5')}
+function ground(x,y){line('M'+(x-17)+' '+y+'h34m-28 6h22m-16 6h10')}
+function draw(){
+ let a=devices[1],b=devices[2],d=devices[5],m=mode
+ svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -50 620 '+(m<4?450:580)+'">'
+ let w=devices[sel];svg+='<rect x="0" y="-50" width="620" height="44" rx="9" fill="#163947"/>'
+ txt(95,-21,'M'+sel+' · '+w.state,'white',19);txt(307,-21,(w.p?'VSG':'VGS')+' = '+v(w.h),'#a8e2ff',20);txt(511,-21,(w.p?'VSD':'VDS')+' = '+v(w.t),'#ffc496',20)
+ if(m<3){
+ line('M105 194H285M350 144V36M350 244V362')
+ mos(1,350,194);dot(105,194);dot(350,36);dot(350,362)
+ if(m===1||m===2){let y=m===1?55:296;svg+='<rect x="340" y="'+y+'" width="20" height="42" fill="white"/>';res(350,y);txt(270,y+26,val[1]+' kΩ');ground(350,362);txt(350,23,'VDD  1.8 V')}
+ let dy=120,sy=268
+ line('M350 '+dy+'H519M350 '+sy+'H519');dot(350,dy);dot(350,sy)
+ label(143,161,'G',a.g,{1:'g'});label(509,dy-10,m===1?'D · 输出':'D',a.d,{1:'d'});label(509,sy-10,m===2?'S · 输出':'S',a.l,{1:'l'})
+ if(m===0){txt(350,21,'漏极端');txt(350,389,'源极端')}
+ line('M415 128v131m-6 -8 6 8 6 -8M409 136l6 -8 6 8',C[1],1.8);txt(427,152,'+',C[1]);txt(427,248,'−',C[1]);txt(142,252,'VGS = '+v(a.h),C[0],18);txt(502,222,'VDS = '+v(a.t),C[1],17);txt(495,195,'↓ '+uA(a.i),N,19)
+ }else if(m===3){
+ line('M160 26V54M160 100V170M160 270V340H460V270M460 170V95M460 53V26M160 136H280V220H225M280 220H395M460 136H565M310 340V374')
+ res(460,53);ground(310,374)
+ svg+='<circle cx="160" cy="77" r="23" fill="white" stroke="#193844" stroke-width="2"/>'
+ txt(160,84,'↓',N,24);txt(81,82,'Iref');txt(535,79,val[1]+' kΩ')
+ txt(160,20,'参考支路');txt(460,20,'1.8 V')
+ mos(1,160,220,1);mos(2,460,220);dot(160,136);dot(280,220);dot(460,136)
+ label(245,125,'X',a.g,{1:'g',2:'g'});label(520,124,'Vo',b.d,{2:'d'});label(310,328,'S',0,{1:'l',2:'l'})
+ txt(105,302,'↓ '+uA(a.i));txt(511,302,'↓ '+uA(b.i));txt(277,250,'共栅',C[0],14)
+ }else{
+ line('M165 60V28H455V60M165 160V212M455 160V212M165 312V355H455V312M310 355V370M310 470V503M100 262H25M520 262H595M245 420H90')
+ ground(310,503);txt(310,20,'VDD  1.8 V',sel===3||sel===4?C[2]:N)
+ if(m===4){for(let x of [165,455]){res(x,90);line('M'+x+' 60V90M'+x+' 132V160');txt(x+57,116,'6 kΩ')}}
+ else{mos(3,165,110,1);mos(4,455,110);line('M230 110H390M310 110V181H165M455 181H580');dot(310,110);txt(548,138,'测试端',N,14)}
+ mos(1,165,262);mos(2,455,262,1);mos(5,310,420)
+ dot(165,181);dot(455,181);dot(310,355)
+ label(84,166,m===4?'D₁':'F',a.d,{1:'d',3:'d',4:'g'});label(536,166,m===4?'D₂':'Vo',b.d,{2:'d',4:'d'})
+ label(76,292,'G₁',a.g,{1:'g'});label(544,292,'G₂',b.g,{2:'g'})
+ label(310,330,'P',a.l,{1:'l',2:'l',5:'d'})
+ label(127,391,'G₅',.6,{5:'g'});txt(363,502,'0 V',sel===5?C[2]:N)
+ txt(79,344,'↓ '+uA(a.i));txt(540,344,'↓ '+uA(b.i))
+ }
+ return svg+'</svg>'
+}
+function render(){
+ let [D,s]=solve(mode,val);devices=D
+ $('#summary').textContent=s;$('#drawing').innerHTML=draw()
+ $('#pick').innerHTML=Object.keys(D).map(j=>'<button data-n="'+j+'" class="'+(+j===sel?'on':'')+'">M'+j+' · '+D[j].state+'</button>').join('')
+ let a=D[sel],p=a.p,h=p?'SG':'GS',t=p?'SD':'DS',x=p?a.l:a.g,y=p?a.g:a.l,z=p?a.l:a.d,w=p?a.d:a.l
+ let row=(key,A,B,k)=>'<div class="eq">V<sub>'+key+'</sub> = '+f(A)+' − '+f(B)+' = <b>'+v(A-B)+'</b>'+(ref?'<div class="delta">ΔV'+key+' = '+delta(a[k]-ref[sel][k])+'</div>':'')+'</div>'
+ let state=a.u<=1e-9?'过驱动 ≤ 0，按截止处理，不再判断夹断。':'饱和余量 = '+f(a.t)+' − '+f(a.u)+' = '+v(a.z)+'。'+(a.z< -1e-8?'余量为负，漏端沟道尚未夹断。':'达到或超过夹断条件。')
+ $('#meter').innerHTML='<div class="box"><b>M'+sel+' · '+(p?'PMOS':'NMOS')+' · '+a.state+'</b><div class="compact">'+(p?'源 S 接红表笔，分别用栅 G、漏 D 作参考。':'黑表笔接源 S，红表笔分别接栅 G 和漏 D。')+'</div>'+['G','D','S'].map((n,i)=>{let k='gdl'[i];return '<div style="color:'+C[i]+';font-weight:bold">'+n+'　'+v(a[k])+(ref?'　<span class="delta">Δ '+delta(a[k]-ref[sel][k])+'</span>':'')+'</div>'}).join('')+row(h,x,y,'h')+row(t,z,w,'t')+(p?'带符号的 VGS = '+v(-a.h)+'，VDS = '+v(-a.t):'')+'</div><b>工作区判断</b><p>过驱动 = '+f(a.h)+' − '+f(a.th)+' = '+v(a.u)+'</p><p>'+state+'</p><p>电流幅值 '+uA(a.i)+'</p>'
+ $('#why').innerHTML='<small>'+configs[mode][5]+'</small>'
+}
+function update(){
+ if(mode===0)val[1]=Math.max(val[1],val[2])
+ if(mode===5)val[1]=Math.max(val[1],Number((val[0]-.65).toFixed(2)))
+ document.querySelectorAll('input').forEach((el,j)=>{if(j===1&&mode===0)el.min=val[2];if(j===1&&mode===5)el.min=Math.max(.52,Number((val[0]-.65).toFixed(2)));el.value=val[j];el.previousElementSibling.textContent=val[j]+(['参考电流','差模电压','镜像倍数'].includes(configs[mode][2][j][0])?({'参考电流':' μA','差模电压':' mV','镜像倍数':' 倍'})[configs[mode][2][j][0]]:configs[mode][2][j][0].includes('电阻')?' kΩ':' V')})
+ render()
+}
+function load(i){
+ mode=i;sel=[1,1,1,2,5,2][i];ref=null;let [title,name,sp,trial,guide]=configs[i];val=sp.map(x=>x[4])
+ $('nav').innerHTML=configs.map(([t],j)=>'<button class="'+(i===j?'on':'')+'" data-i="'+j+'">'+t+'</button>').join('')
+ $('#name').textContent=name;$('#guide').textContent=guide+(i===5?' 为保持源漏方向，测试电压下限随共模升高。':'')
+ $('#controls').innerHTML=sp.map(([t,l,h,s,v])=>'<label>'+t+'<output></output><input type="range" min="'+l+'" max="'+h+'" step="'+s+'" value="'+v+'"></label>').join('')
+ document.querySelectorAll('input').forEach((el,j)=>el.oninput=()=>{val[j]=+el.value;update()});update()
+}
+document.onclick=e=>{let n=e.target.closest('[data-n]'),i=e.target.closest('[data-i]');if(n){sel=+n.dataset.n;render()}if(i)load(+i.dataset.i)}
+$('#snap').onclick=()=>{ref=devices;render()}
+$('#clear').onclick=()=>{ref=null;render()}
+$('#reset').onclick=()=>load(mode)
+$('#try').onclick=()=>{ref=devices;val=configs[mode][3].slice();update()}
+load(!location.hash?1:Math.max(0,['single','cs','sf','mirror','pair','ota'].indexOf(location.hash.slice(1))))
+</script></html>

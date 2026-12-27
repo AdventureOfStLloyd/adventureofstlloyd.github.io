@@ -1,0 +1,118 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>综合练习 · 模拟 CMOS 复习</title><style>
+*{box-sizing:border-box}html{scroll-padding-top:80px}body{margin:0;background:#f6f6f0;color:#172f3b;font:17px/1.88 system-ui,"Microsoft YaHei",sans-serif}nav{position:sticky;top:0;z-index:2;background:#102f3b;color:white;display:flex;gap:22px;padding:13px max(5%,(100% - 960px)/2);overflow:auto;white-space:nowrap;font-size:15px}a{color:inherit;text-decoration:none}a:hover,summary:hover{color:#d77a3d}main,header>div{max-width:960px;margin:auto}main{padding:0 24px 80px}header{background:#103542;color:white;padding:48px 24px 35px}header>div{display:grid;grid-template-columns:3fr 2fr;align-items:center}header p{color:#c5dce0}h1,h2,h3{line-height:1.4}h1{font-size:clamp(33px,5vw,54px);letter-spacing:-1px;margin:14px 0}small{display:block;color:#00756f;font:700 13px/1.7 monospace;letter-spacing:1px;margin-bottom:8px}header small{color:#79dfca}h2{border-top:2px solid #153f49;padding-top:22px;margin:62px 0 20px;font-size:30px}h3{margin:32px 0 8px;font-size:21px;color:#006963}b,strong{color:#00675e}aside,.eq,.lab,details,figure{background:white;padding:16px 20px;margin:16px 0;border-radius:10px}aside{border-left:4px solid #dd8041;background:#fff0db} .eq{background:#e0f0eb;font:19px/1.8 Georgia,serif;overflow-wrap:anywhere;color:#114d50}figure{margin:0;padding:10px;align-self:start}img,svg{width:100%;display:block}img{cursor:zoom-in}figcaption,footer{font-size:14px;color:#49616a;line-height:1.6;padding:8px}.pair,.controls{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:20px 0}summary,button{cursor:pointer;font-weight:650}details p{margin:12px 0 0;border-top:1px solid #ddd;padding-top:12px}table{background:white;width:100%;border-collapse:collapse;font-size:16px}td,th{padding:11px;border-bottom:1px solid #dae3df;text-align:left}th{background:#17404a;color:white}button{background:#e1efec;color:#005c56;border:0;padding:9px 12px;border-radius:8px}label{font-size:15px;font-weight:bold}input{display:block;width:100%;accent-color:#007d75}output{float:right;color:#a94310} .result{background:#153d48;color:white;padding:12px 16px;border-radius:8px}dialog{width:min(100%,1100px,120vh);border:0;padding:8px}dialog::backdrop{background:#071c27dd}dialog img{cursor:zoom-out}progress{position:fixed;top:0;left:0;width:100%;height:3px;z-index:3;border:none;accent-color:#ee955d}progress::-webkit-progress-bar{background:transparent}progress::-webkit-progress-value{background:#ee955d}
+@media(max-width:680px){header>div,.pair,.controls{display:block}header svg{max-width:300px}main{padding:0 14px 50px}body{font-size:16px}figure{margin-bottom:14px}td,th{font-size:14px;padding:6px;overflow-wrap:anywhere}.lab{padding:10px}.plot svg{font-size:19px}nav{gap:15px}label{display:block;margin-bottom:14px}}
+@media print{nav,progress,button,dialog,.controls{display:none}body,header,header p{background:white;color:black;font-size:11pt}h2,h3{break-after:avoid}figure,.lab,.eq,table,details{break-inside:avoid}*{print-color-adjust:exact}header{padding:0}h2{margin-top:22px}}
+
+.eq{font-family:Georgia,"Microsoft YaHei",serif;font-size:18px}sub,sup{font-size:.74em}td{overflow-wrap:anywhere}nav{gap:16px}main{max-width:990px}h3{border-left:4px solid #e39955;padding-left:11px}h2{scroll-margin-top:12px}.lab{border:1px solid #accdc9}.result{white-space:pre-line}.eq em{display:block;font:15px/1.75 system-ui;color:#46645d;margin-top:8px;border-top:1px solid #bdded3;padding-top:7px}header b{color:#80e7ce}summary{line-height:1.55}.controls{gap:10px 22px}label{display:block}input{min-height:22px}.lab p{font-size:16px}h4{margin:22px 0 6px;color:#a74b1f}nav a:focus{color:#ffc084}
+@media(max-width:600px){.eq{font-size:16px}h2{font-size:25px}.plot svg{font-size:19px}}
+
+header>div{display:block}header{padding:36px 20px}header p{margin:4px 0}h1{font-size:clamp(28px,5vw,42px)}h2{margin-top:38px}nav{align-items:center;gap:18px}nav a:first-child{color:#88e2d3}nav span{margin-right:auto} .history{background:#f3ebdd;border-left:4px solid #bd7034;margin:26px 0;padding:20px 24px}.history h3{border:0;margin:0;padding:0;color:#79421c}.history a{font-size:14px;text-decoration:underline;color:#714424}.history small{color:#99501c} .links{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.links a{background:#e0eeea;color:#155956;padding:5px 11px;font-size:14px;border-radius:5px}.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card{background:white;border:1px solid #dce7e2;border-radius:12px;padding:18px 24px;display:block}.card:hover{border-color:#228878}.card strong{font-size:21px}.card p{margin:5px 0;font-size:16px}.card small{margin:0}.card span{color:#99501c;font-size:14px}.card:last-child:nth-child(odd){grid-column:1/-1}.eq{overflow-wrap:anywhere}footer{margin-top:36px;border-top:1px solid #a0b4b4}.lab svg{max-width:760px;margin:auto}
+@media(max-width:650px){.cards{display:block}.card{margin:12px 0}nav{font-size:14px;gap:12px}.history{padding:14px}nav span{font-size:12px}.pair{display:block}}
+@media print{.links,nav{display:none}.history{break-inside:avoid}}
+</style></head><body><progress max="1" value="0"></progress><nav><a href="index.html">总目录</a><span>练习</span><a href="Ch10.html">← 上一章</a></nav><header id="start"><div><small>RAZAVI　 /　 练习</small><h1>综合练习</h1><p>先做基础题，再用五管 OTA 串起后七章。</p></div></header><main><div class="links"><a href="#test">闭卷自测　从识图到设计</a><a href="#step1807">最后一道设计题　回到麦克风</a><a href="#design">反过来做一次设计　先定电流还是先定尺寸？</a><a href="#step2448">第一步　从最快的大步进找电流下限</a><a href="#step2591">第二步　小信号带宽给出跨导下限</a><a href="#step2765">第三步　把上下限分配给具体管子</a><a href="#step2967">第四步　由电流和过驱动反推几何比例</a><a href="#step3160">第五步　哪些指标还没有保证？</a><a href="#exam">考前练习　把七章连成一道题</a><a href="#step4959">交卷前的六个检查</a></div><h2 id="test"><small>前三章综合　/　先独立作答，再展开解析</small>闭卷自测　从识图到设计</h2>
+<table><tr><th>结构</th><th>信号路径</th><th>快速估算</th><th>用途</th></tr><tr><td>CS</td><td>栅 → 漏</td><td>−gₘR<sub>D</sub></td><td>放大电压</td></tr><tr><td>CD</td><td>栅 → 源</td><td>gₘR/(1+gₘR)</td><td>缓冲、驱动</td></tr><tr><td>CG</td><td>源 → 漏</td><td>+gₘR<sub>D</sub></td><td>低输入阻抗、传流</td></tr><tr><td>Cascode</td><td>下栅 → 上漏</td><td>−gₘ₁R总</td><td>提高输出电阻</td></tr></table>
+<p>前三行忽略体效应和沟道长度调制，外接电阻已合并。最后一行保留有限输出电阻，假定共栅级近似完整传流。</p>
+<details><summary>01　ADC 量程 0～1.8 V，输出中心 1.2 V，输入峰值 10 mV。增益幅值最大多少？</summary><p>上方只剩 0.6 V，下方有 1.2 V。取较小值，0.6/0.01 = 60。若中心移到 0.9 V，理想上限升到 90。</p></details>
+<details><summary>02　NMOS 的 G、D、S 分别是 1.1、0.65、0.3 V，实际阈值 0.4 V，k = 2 mA/V²。求电流。</summary><p>VGS = 0.8 V，u = 0.4 V，VDS = 0.35 V，处于三极区。ID = 2(0.4×0.35−0.35²/2) = 0.1575 mA。直接拿漏极对地电压比较会误判。</p></details>
+<details><summary>03　VSB 从 0 升到 0.36 V，Φ = 0.64 V，γ = 0.4 √V，阈值增加多少？</summary><p>ΔVTH = 0.4(√1−√0.64) = 0.08 V。若 VGS 固定，过驱动下降 80 mV。</p></details>
+<details><summary>04　已知 ID = 100 μA、u = 0.2 V、λ = 0.1 V⁻¹，求本征增益幅值。</summary><p>gm = 2ID/u = 1 mS，ro ≈ 100 kΩ，本征增益 gmro ≈ 100。若 PMOS 恒流负载也有 100 kΩ，实际增益约 −50。</p></details>
+<details><summary>05　增大偏置电流一定增大共源增益吗？</summary><p>不一定。固定尺寸、保持饱和，电阻负载且忽略 λ 时，增益幅值随电流平方根增加。恒流负载且两管 λ 近似固定时，输出电阻反比于电流，增益幅值反而约与电流平方根成反比。</p></details>
+<details><summary>06　gm = 2 mS，RD = 6 kΩ，要求增益 −4。忽略体效应和 λ，源电阻取多少？</summary><p>原增益为 −12，分母需等于 3，故 RS = 2/gm = 1 kΩ。还要重设栅偏置以维持 gm，并检查 ID·RS 占去的摆幅。</p></details>
+<details><summary>07　共栅级 g = 2 mS，ro = 50 kΩ，RD = 50 kΩ。输入电阻还是 500 Ω 吗？</summary><p>精确式给出 (50k+50k)/(1+100) ≈ 990 Ω。RD 与 ro 同量级，不能用 1/g。</p></details>
+<details><summary>08　两只叠接 NMOS 的过驱动分别为 0.2、0.25 V，上方 PMOS 电流源过驱动 0.2 V，电源 1.8 V。估算输出范围。</summary><p>内部节点取最低允许值时，下限 0.45 V，上限 1.6 V。居中偏置 1.025 V，理论对称峰值 0.575 V。实际还要为工艺偏差和信号变化留裕量。</p></details>
+<h3 id="step1807">最后一道设计题　回到麦克风</h3>
+<p>仍用 1.8 V 供电，要求单个电阻负载共源级在 0.9 V 静态输出下实现 −100 倍增益。选 u = 0.2 V，能靠调 W/L 和 R<sub>D</sub> 做到吗？</p>
+<details><summary>先消去电流和电阻，再判断目标</summary><p>忽略 λ，|Aᵥ| = (2ID/u)RD = 2(VDD−Vout,Q)/u = 9。固定输出和过驱动后，尺寸和电阻无法独立改变这个结果。硬套公式要求 u = 18 mV，强反型近似已不可靠。可以改用高阻有源负载或多级放大，再检查偏置、带宽、噪声与失真。</p></details>
+<aside><b>交卷前检查</b>　先标源、栅、漏、体，算直流并逐管验区。再画交流等效图，检查受控源方向和外部负载。最后用单位、符号和极限值复核，例如 R<sub>S</sub> → 0 应退回普通共源级。</aside>
+<h2 id="design"><small>综合设计　/　CH 5、6、9、10</small>反过来做一次设计　先定电流还是先定尺寸？</h2>
+<p>假设需要一只单位增益缓冲器。负载总电容 5 pF，要求 fᵤ ≥ 25 MHz、SR ≥ 30 V/μs、直流跟随误差 ≤ 2%，输出要能跟随 0.9～1.4 V。供电 1.8 V，阈值幅值 0.45 V。先试五管 OTA，假设镜像节点足够快、两方向峰值电流均可达 ISS。</p>
+<h3 id="step2448">第一步　从最快的大步进找电流下限</h3>
+<p>电容若要每微秒变化 30 V，按 I = C·SR，至少需要 5 pF × 30 V/μs = 150 μA。取尾电流 200 μA，保留一定余量。平衡时每管只有 100 μA，大步进时才可能让整股尾电流给电容充放电。</p>
+<h3 id="step2591">第二步　小信号带宽给出跨导下限</h3>
+<p>以单主极点为初估，Gₘ ≥ 2π·25 MHz·5 pF ≈ 0.785 mS。镜像比为 1 时 Gₘ ≈ gₘ，故 u输入 ≤ 2×100 μA / 0.785 mS ≈ 0.255 V。先选 0.2 V，得 gₘ = 1 mS。选得更小虽可提高跨导，但会增大所需宽度与寄生电容。</p>
+<h3 id="step2765">第三步　把上下限分配给具体管子</h3>
+<p>在最低输入 0.9 V 时，P = 0.9−0.65 = 0.25 V。给尾管选 0.15 V，还剩 0.10 V。最高输出 1.4 V 时，M₄ 只剩 0.40 V 漏源压降，选 u₄ = 0.20 V，余量 0.20 V。左侧 F = 1.15 V，最高输入要求 F ≥ 0.95 V，也满足。右管栅接输出，检查方式与二极管接法相同。</p>
+<h3 id="step2967">第四步　由电流和过驱动反推几何比例</h3>
+<p>若 μₙCox = 200 μA/V²，μₚCox = 80 μA/V²，用 W/L = 2I/(μCox·u²) 得 M₁、M₂ 各为 25，M₃、M₄ 各为 62.5，M₅ 约 88.9。镜像负载两管取相同尺寸，因为需要 1∶1 转移电流。选用相同过驱动的 PMOS 比 NMOS 宽，是因为其工艺跨导参数更小。</p>
+<h3 id="step3160">第五步　哪些指标还没有保证？</h3>
+<p>单位反馈下 1/(1+A₀) ≤ 0.02，故 A₀ ≥ 49，Rout ≥ 49 kΩ。忽略外部电阻负载，若两侧 rₒ 相等，每只至少需要 98 kΩ，即此电流下 λ 约不能超过 0.102 V⁻¹。选长度要结合工艺模型，不由 W/L 唯一决定。若 λ = 0.1 V⁻¹，名义 A₀ = 50，误差 1.96%，几乎没有余量。</p>
+<aside>这是一轮手算初选。若内部第二极点只有 20 MHz，按第 10 章的两极点模型，实际交越降至 21.6 MHz，原来的 25 MHz 指标会失败。此时先查镜像节点的 gₘ₃/CF 和输出寄生，再决定怎样调整尺寸或偏置。只把输入管做宽，未必能把实际交越推高。</aside>
+<h2 id="exam"><small>综合题　/　先在纸上计算，再展开核对</small>考前练习　把七章连成一道题</h2>
+<p>设 NMOS 输入五管 OTA，VDD = 1.8 V，阈值幅值均为 0.45 V。输入管和 PMOS 镜像管过驱动均为 0.2 V，尾管 0.15 V。ISS = 200 μA，λₙ = λₚ = 0.1 V⁻¹，CL = 5 pF。忽略体效应，直流忽略 λ，小信号保留 rₒ，镜像比 1。设 VCM = 1.1 V，Vo,Q = 1 V，由外部闭环设定。</p>
+<details><summary>① 求每支电流和输入管 k。若 μₙCox = 200 μA/V²，求 W/L。</summary><p>每支 100 μA，k = 2ID/u² = 5 mA/V²，W/L = 25。尾管流 200 μA，按其过驱动算 W/L ≈ 88.9，不能照抄输入管。</p></details>
+<details><summary>② 判断五管是否饱和，并求固定共模时最大对称输出峰值。</summary><p>P = 0.45 V，F = 1.15 V。M₅、M₁、M₂、M₃、M₄ 的余量依次为 0.30、0.50、0.35、0.45、0.60 V。输出窗口 0.65～1.60 V，峰值约 0.35 V。仅是饱和限制，不保证失真很小。</p></details>
+<details><summary>③ 若差模输入 +2 mV，开环小信号输出变化多少？</summary><p>gₘ = 1 mS，rₒ = 100 kΩ，Gₘ≈1 mS，Rout≈50 kΩ。净注入电流 +2 μA，输出增量约 +0.10 V。只适用于开环增量计算，反馈接入时先求实际差压。</p></details>
+<details><summary>④ 求开环主极点和 β = 0.2 时的低频闭环增益及带宽。</summary><p>fₚ ≈ 636.6 kHz，T₀ = 10，闭环增益 50/11 ≈ 4.545。单极点假设下 fCL ≈ 7.00 MHz。相对理想 5 倍仍有 9.09% 误差。</p></details>
+<details><summary>⑤ 300 K、γ = 2/3，估输入白噪声幅度谱。矩形 100 kHz 带宽内有效值呢？</summary><p>四管 gm 均 1 mS。单边输入谱约 4.42×10⁻¹⁷ V²/Hz，开方 6.65 nV/√Hz。乘 √100000 后约 2.10 μV rms。忽略 1/f、尾源和外部电阻噪声。</p></details>
+<details><summary>⑥ 改为单位反馈，若第二极点 20 MHz，无零点，是否还能用 31.8 MHz 作交越？</summary><p>不能。解 50² = [1+(f/0.6366)²][1+(f/20)²]（MHz），得约 21.6 MHz，PM 约 44.5°。需要提高第二极点或降低交越，再验证建立时间。</p></details>
+<details><summary>⑦ 若不改功耗，准备通过增大输入管宽度提高增益，会付出什么代价？</summary><p>同电流同沟道长，平方律下宽度变为四倍，u 减半而 gm 翻倍，低频增益约翻倍。但输入电容增加，过驱动减小使差分线性输入范围缩小，交越升高也可能使相位裕度下降。应重算偏置、极点和误差。</p></details>
+<h3 id="step4959">交卷前的六个检查</h3>
+<table><tr><th>看到的结果</th><th>回头查什么</th></tr><tr><td>电流恰好成尺寸比</td><td>是否同 VGS、同阈值？输出管是否也饱和？</td></tr><tr><td>差分增益差一倍</td><td>输入是单边幅度还是两端之差？镜像是否合并两路？</td></tr><tr><td>算出极高增益</td><td>有没有漏并负载？各管的漏压还够吗？</td></tr><tr><td>噪声单位不对</td><td>先平方、按传递函数加权、积分，最后才开方。</td></tr><tr><td>把 v₊ 写成 v₋</td><td>确认负反馈、环路增益、输出摆幅和动态稳定性。</td></tr><tr><td>相位裕度异常</td><td>用的是 A 还是 Aβ？是 Hz 还是 rad/s？零点在哪个半平面？</td></tr></table>
+<footer>课件插图标注 PDF 实际页序。实验采用简化教学模型。<div class="links"><a href="index.html">总目录</a><a href="Ch10.html">← 上一章</a><a href="#start">回到顶部 ↑</a></div><button onclick="window.print()">打印或另存 PDF</button></footer></main><dialog><img alt="课件原图"><button>关闭</button></dialog><script>
+const $=s=>document.querySelector(s),T='#00786f',O='#d36624',N='#183946',F=(v,n=2)=>Number(v.toFixed(n)),cl=(x,a,b)=>Math.max(a,Math.min(x,b))
+function graph(xm,lo,hi,xl,yl,lines,pts=[],bars=[],extra=''){
+let X=x=>60+540*x/xm,Y=y=>200-164*(y-lo)/(hi-lo),a='<svg viewBox="0 0 620 '+(extra?330:250)+'" font-size="15" fill="'+N+'"><text x="8" y="20">'+yl+'</text><text x="600" y="244" text-anchor="end">'+xl+'</text>'
+for(let i=0;i<=4;i++){
+let x=xm*i/4,y=lo+(hi-lo)*i/4
+a+='<path d="M60 '+Y(y)+'H600M'+X(x)+' 36V200" stroke="#d7e4e3"/><text x="52" y="'+(Y(y)+5)+'" text-anchor="end">'+F(y,3)+'</text><text x="'+X(x)+'" y="220" text-anchor="middle">'+F(x,3)+'</text>'
+}
+for(let x of bars)a+='<path stroke-dasharray="5 4" stroke="#738e92" d="M'+X(x)+' 36V200"/>'
+a+='<svg x="60" y="36" width="540" height="164" overflow="hidden"><g transform="translate(-60 -36)">'
+for(let [fn,c,d] of lines){let p='';for(let j=0;j<=600;j++){let x=j*xm/600;p+=(j?'L':'M')+F(X(x))+','+F(Y(fn(x)))}a+='<path d="'+p+'" fill="none" stroke="'+c+'" stroke-width="3" '+(d?'stroke-dasharray="6 5"':'')+'/>'}
+a+='</g></svg>'
+for(let [x,y,c] of pts)a+='<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="5.5" fill="'+(c||O)+'" stroke="white"/>'
+return a+extra+'</svg>'
+}
+function lab(id,spec,fn){
+let box=$('#'+id);if(!box)return;let ctrl=box.querySelector('.controls')
+ctrl.innerHTML=spec.map(([name,l,h,s,v,u])=>'<label>'+name+'<output></output><input type="range" min="'+l+'" max="'+h+'" step="'+s+'" value="'+v+'"></label>').join('')
+let ins=[...ctrl.querySelectorAll('input')]
+function draw(){let [pic,txt]=fn(...ins.map((el,i)=>{el.previousSibling.value=el.value+' '+spec[i][5];return +el.value}));box.querySelector('.plot').innerHTML=pic;box.querySelector('.result').innerHTML=txt}
+ctrl.oninput=draw;let bt=document.createElement('button');bt.textContent='恢复初值';bt.onclick=()=>{ins.forEach((e,i)=>e.value=spec[i][4]);draw()};box.append(bt);draw()
+}
+const sq=Math.sqrt,log=Math.log10,pi=Math.PI,atan=x=>Math.atan(x)*180/pi
+lab('diff',[['差模输入',-600,600,5,100,'mV'],['平衡过驱动',100,400,10,200,'mV']],(v,u)=>{
+let z=sq(2)*u,one=x=>Math.abs(x)>=z?(x>0?200:0):100+50*x*sq(4*u*u-x*x)/(u*u),a=one(v)
+return [graph(1200,0,200,'vid / mV','I / μA',[[x=>one(x-600),T],[x=>200-one(x-600),O]],[[600+v,a,T],[600+v,200-a,O]],[600-z,600+z]).replace(/(y="220" text-anchor="middle">)([0-9.]+)/g,(_,s,x)=>s+(+x-600)),'I₁ = '+F(a)+' μA　I₂ = '+F(200-a)+' μA　平衡 gm = '+F(200/u)+' mS\n单边截止边界 ±'+F(z,1)+' mV　'+(Math.abs(v)>=z?'已完全转向':'两管均导通')]
+})
+lab('mirror',[['电阻',1,20,.25,5,'kΩ'],['镜像倍数',1,5,1,2,'倍']],(r,n)=>{
+let m=.1*n,k=5*n,i=v=>v>=.2?m:k*v*(.2-v/2),j=v=>(1.8-v)/r,a=0,b=1.8
+for(let t=0;t<60;t++){let x=(a+b)/2;if(i(x)>j(x))b=x;else a=x}
+return [graph(1.8,0,Math.max(m*1.3,Math.min(.75,1.8/r)),'Vout / V','I / mA',[[i,T],[j,O]],[[a,i(a),N]],[.2]),'M₁ 饱和　·　M₂ '+(Math.abs(a-.2)<1e-6?'饱和边界':a>.2?'饱和':'三极区')+'　Vout = '+F(a,3)+' V\n目标 '+n*100+' μA　实际 '+F(1000*i(a),2)+' μA　最大电阻 '+F(16/n)+' kΩ']
+})
+lab('head',[['输入共模',.5,1.8,.05,1,'V'],['静态输出',.1,1.8,.05,.9,'V']],(v,o)=>{
+let vals=[1.6-v,o-v+.45,.45,1.6-o,v-.80].map(x=>F(x)),bad=[],s='<svg viewBox="0 0 620 248" fill="'+N+'"><path d="M300 6V217" stroke="'+N+'"/>'
+vals.forEach((x,i)=>{let y=16+41*i;if(x<0)bad.push('M'+(i+1));s+='<text x="6" y="'+(y+18)+'">M'+(i+1)+'</text><rect x="'+(300+Math.min(0,x)*160)+'" y="'+y+'" width="'+Math.abs(x)*160+'" height="22" fill="'+(x<0?O:T)+'"/><text x="561" y="'+(y+18)+'">'+x.toFixed(2)+'</text>'})
+return [s+'<text x="95" y="239">余量不足</text><text x="294" y="239">0</text><text x="401" y="239">满足饱和</text></svg>',(bad.length?bad.join('、')+' 不满足原偏置条件':vals.includes(0)?'有管子恰在边界':'五管均满足饱和条件')+'　·　假设 P = '+F(v-.65)+' V，F = 1.15 V']
+})
+lab('mill',[['反相增益幅值',1,50,1,20,'倍'],['驱动电阻',1,50,1,10,'kΩ']],(a,r)=>{
+let c=1+.2*(1+a),p=1e9/(2*pi*r*c),h=k=>x=>-10*log(1+(10**x/k)**2)
+return [graph(9,-75,1,'log₁₀ f','dB',[[h(p*c),O],[h(p),T]],[[log(p),-3.01,N]],[log(p)]),'Cin = '+F(c)+' pF　·　输入极点 '+F(p/1e6,3)+' MHz　·　未计 Cgd 时 '+F(p*c/1e6)+' MHz']
+})
+lab('noise',[['下限指数 log₁₀ f₁',0,4,.5,1,''],['拐角频率',0,20,.5,1,'kHz']],(x,c)=>{
+let k=c*1000,f=t=>10*sq(1+k/10**t),w=100*(1e5-10**x),z=100*k*Math.log(1e5/10**x)
+return [graph(5,0,Math.max(15,f(x)*1.1),'log₁₀ f','nV/√Hz',[[()=>10,O],[f,T]],[[x,f(x),N]],[x]),'积分下限 '+F(10**x)+' Hz　白噪声 '+F(sq(w)/1000,3)+' μV　闪烁 '+F(sq(z)/1000,3)+' μV\n合成有效值 '+F(sq(w+z)/1000,3)+' μV']
+})
+lab('fb',[['log₁₀ A₀',1,6,.1,3,''],['R₂/R₁',1,49,1,9,'']],(x,r)=>{
+let y=t=>100/(1+10**t/(1+r)),q=1-y(x)/100
+return [graph(6,0,100,'log₁₀ A₀','误差 %',[[y,T]],[[x,y(x)]],[x]),'A₀ = '+F(10**x)+'　T = '+F(10**x/(1+r))+'　误差 '+F(y(x),5)+'%\n同相 '+F(q*(1+r),4)+' V/V　反相 −'+F(q*r,4)+' V/V']
+})
+lab('slew',[['步幅',10,800,10,500,'mV'],['可用电流',25,400,5,200,'μA']],(a,i)=>{
+let v=i/5,b=5*v,t=Math.max(0,(a-b)/v),fin=t+5*Math.log(Math.min(a,b)/(.001*a)),f=x=>x<t?v*x:a-Math.min(a,b)*Math.exp((t-x)/5)
+return [graph(Math.ceil(fin*1.15),0,a*1.08,'时间 / ns','ΔVo / mV',[[x=>a*(1-Math.exp(-x/5)),O,true],[f,T]],[[t,f(t),N]],[t,fin]),'SR = '+v+' V/μs　恒流 '+F(t)+' ns　指数 '+F(fin-t)+' ns　总建立时间 '+F(fin)+' ns']
+})
+lab('pm',[['第二极点',1,50,.5,10,'MHz'],['反馈系数',.05,1,.05,1,'']],(p,b)=>{
+let gain=x=>20*log(1e4*b)-10*log(1+10**(2*x-6))-10*log(1+(10**(x-6)/p)**2),phase=x=>-atan(10**(x-3))-atan(10**(x-6)/p),a=0,z=9
+for(let j=0;j<60;j++){let t=(a+z)/2;if(gain(t)>0)a=t;else z=t}
+return [graph(9,-110,85,'log₁₀ f','|T| / dB',[[()=>0,N,true],[gain,T]],[[a,0]],[a])+graph(9,-180,0,'log₁₀ f','∠T / °',[[phase,T]],[[a,phase(a)]],[a]),'实际交越 '+F(10**(a-6),3)+' MHz　单极点外推 '+F(10*b)+' MHz\n交越相位 '+F(phase(a))+'°　PM = '+F(180+phase(a))+'°']
+})
+lab('zero',[['消零电阻',0,2000,25,0,'Ω'],['补偿电容',1,5,.25,2,'pF']],(r,c)=>{
+let phase=x=>atan(.001*(x-250)),u=1000/(2*pi*c)
+return [graph(2000,-20,65,'Rz / Ω','相位贡献 / °',[[()=>0,N,true],[phase,T]],[[r,phase(r),O]],[250]),(r===250?'无有限零点':(r<250?'右':'左')+'半平面零点 '+F(1e6/(2*pi*c*Math.abs(r-250)))+' MHz')+'　外推 fᵤ = '+F(u)+' MHz\n零点贡献 '+F(phase(r))+'°　近似抵消第二极点需 '+F(250*(1+5/c))+' Ω']
+})
+let dlg=$('dialog')
+document.querySelectorAll('figure img').forEach(im=>{im.onclick=()=>{dlg.querySelector('img').src=im.src;dlg.showModal()};im.onkeydown=e=>{if(e.key==='Enter')im.click()}})
+dlg.onclick=()=>dlg.close()
+window.onscroll=()=>$('progress').value=scrollY/(document.documentElement.scrollHeight-innerHeight)
+let closed=[];window.onbeforeprint=()=>{closed=[...document.querySelectorAll('details:not([open])')];closed.forEach(e=>e.open=true);document.querySelectorAll('figure img').forEach(e=>e.loading='eager')};window.onafterprint=()=>closed.forEach(e=>e.open=false)
+</script></body></html>

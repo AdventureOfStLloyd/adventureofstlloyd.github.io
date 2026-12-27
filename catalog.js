@@ -24,7 +24,25 @@ const projects = [
     keywords: "月见台站 轨道交通 TOD 换乘 城市设计 Tsukimidai WebGL",
     href: "urban/tsukimidai/index.html", cover: "assets/station.svg"
   },
-  // 原文件就位后，删除对应条目前面的两条斜线即可启用。
-  // {section:"courses",subject:"模拟集成电路",type:"交互实验",title:"MOS 电路实验室",summary:"拖动滑块，在电路图上比较各节点电位与管端电压。",keywords:"CMOS 模拟电路 工作点",href:"courses/analog/mos/index.html"},
-  // {section:"courses",subject:"数字集成电路",type:"交互讲义",title:"数字集成电路设计",summary:"从反相器到存储器，逐章探索数字电路。",keywords:"CMOS 数电 逻辑门",href:"courses/digital/notes/index.html"},
+  {
+    section: "courses", subject: "数字集成电路", type: "交互讲义",
+    title: "数字集成电路设计",
+    summary: "从 CMOS 反相器出发，复习逻辑门、时序与存储电路。",
+    keywords: "数电 数字集成电路复习",
+    href: "courses/digital/notes/index.html", cover: "courses/digital/notes/cover.svg"
+  },
+  {
+    section: "courses", subject: "模拟集成电路", type: "分章讲义",
+    title: "Razavi · 模拟集成电路设计",
+    summary: "按章节复习第 1–10 章，配合习题与 MOS 管电压实验观察工作点。",
+    keywords: "模拟集成电路复习 CMOS 模电",
+    href: "courses/analog/notes/index.html", cover: "courses/analog/notes/cover.svg"
+  },
+  {
+    section: "courses", subject: "计算机组成原理", type: "交互实验",
+    title: "MIPS · 处理器可视化",
+    summary: "追踪指令经过的数据通路，切换到 EGo1 实验台观察五级流水线与转发。",
+    keywords: "CPU 体系结构 冒险 译码",
+    href: "courses/architecture/mips/index.html", cover: "courses/architecture/mips/cover.svg"
+  },
 ];

@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Scaling Law 十篇论文精读导引</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:20px}body{margin:0;background:#faf9f5;color:#223041;font:17px/1.92 "Microsoft YaHei",sans-serif}a{color:#00665e;text-underline-offset:4px}a:hover{color:#bd5128}aside{background:#142f38;color:#f5f4e8;position:fixed;width:282px;inset:0 auto 0 0;padding:34px 22px;overflow:auto}aside a{display:block;text-decoration:none;color:#d9e2e2;padding:9px 8px;font-size:14px;border-radius:5px}aside a:hover,aside .active{background:#284852;color:white}aside span{color:#eabb84;font-family:Consolas,monospace;margin-right:12px}aside p{font:12px/1.4 sans-serif;letter-spacing:2px;color:#9cc4c0;margin:28px 8px 6px}aside b{font:700 25px Georgia;color:white}main{margin-left:282px}article,header,footer{max-width:850px;margin:auto;padding:55px 52px;border-bottom:1px solid #cbd5d1}h1,h2,h3{line-height:1.4;letter-spacing:-.03em}h1{font-size:clamp(32px,4vw,48px);margin:14px 0}h2{font-size:32px;margin:12px 0}h3{font-size:21px;margin:29px 0 7px}p{margin:9px 0 15px}.k{color:#9e471e;font-weight:bold;letter-spacing:1.5px;font-size:14px}.meta,small{font-size:14px;color:#516373;line-height:1.65}.lead{font-size:19px;color:#065953;background:#e7f2ee;padding:18px 23px;border-left:4px solid #158579;margin:24px 0}.spot,.lab{padding:18px 23px;margin:24px 0;border-radius:7px;background:#f6eddd}.spot h3,.lab h3{margin:0 0 7px}.spot p,.lab p{margin:0}.refs a{display:block;border-top:1px solid #cdd9d6;padding:11px 0;text-decoration:none;font-size:15px}.refs span{display:block;color:#435464}.refs b{font:600 14px Consolas,monospace;margin-right:12px}details{margin:17px 0;border:1px solid #bccdca;padding:13px 17px;border-radius:6px}summary{cursor:pointer;color:#00665e;font-weight:bold}details p{margin-bottom:0}.lab{background:#153942;color:#f7f6f2}.lab small{color:#cae4e1}.lab label{display:block;font-size:15px}.lab input{width:100%;accent-color:#eda765}.lab output{font-size:19px;color:#ffce91;display:block;font-weight:bold}nav{display:flex;justify-content:space-between;margin-top:24px;font-size:15px}header dl{font-size:16px}dt{font-weight:bold;color:#096860}dd{margin:0 0 8px}a:focus-visible,summary:focus-visible{outline:3px solid #dd8c44}#mobile{display:none}
+@media(max-width:940px){aside{position:static;width:100%;padding:20px}aside a{padding:5px}aside p{margin:13px 8px 3px}main{margin:0}article,header,footer{padding:32px 6%}h2{font-size:26px}#mobile{display:block;position:fixed;right:10px;bottom:10px;background:#153942;color:white;padding:6px 13px;border-radius:7px;font-size:13px;text-decoration:none}}@media print{aside,nav,.lab,#mobile{display:none}main{margin:0}article,header{break-after:page;padding:0}body{font-size:11pt}h3{break-after:avoid}.refs a,details,.spot{break-inside:avoid}details>p{display:block}}
+.paper-overview{background:#e7f2ee;border-left:4px solid #158579;margin:24px 0;padding:16px 23px}.paper-overview h3{font-size:18px;color:#065953;margin:0 0 5px}.paper-overview section+section{margin-top:14px;padding-top:14px;border-top:1px solid #bdcfca}.paper-overview p{margin:0 0 5px}
+
+.paper-figure{margin:16px 0 20px;padding:10px 10px 12px;border:1px solid #c9d7d3;border-radius:8px;background:#fff}
+.paper-figure a:first-child{display:block}
+.paper-figure img{display:block;max-width:100%;width:100%;height:auto}
+.paper-figure figcaption{padding:8px 4px 0;color:#445766;font-size:14px;line-height:1.6}
+.practice{margin:28px 0;padding:14px 20px;border-left:3px solid #158579;background:#e7f2ee}
+.practice h3{margin:0 0 6px}
+.practice p{margin:0}
+@media print{.paper-figure{break-inside:avoid}}
+
+article p,header p,footer p,dd{line-height:1.97;overflow-wrap:anywhere}
+article h3{margin-top:2em}
+article h2{font-size:clamp(24px,3vw,33px)}
+.subnav{display:flex;gap:8px 19px;flex-wrap:wrap;justify-content:flex-start;padding:12px 0;margin:14px 0;border-block:1px solid #d7dfda}
+.eq{background:#eef1f4;color:#193e51;text-align:center;padding:13px;font:20px/1.8 "Cambria Math",Cambria,serif;border-radius:6px;overflow-wrap:anywhere}
+.eq sup{font-size:.74em}
+.refs a{display:grid;grid-template-columns:76px 1fr;align-items:baseline}
+.refs a span{line-height:1.7}
+.refs a:hover span{color:inherit}
+@media print{.subnav{display:none}.eq{break-inside:avoid}}
+</style></head><body><aside id="toc"><a href="#intro"><b>Scaling Law</b><br/>从训练计算量到任务表现</a><p>预训练与模型架构</p><a href="#p01"><span>01</span>训练算力的最优分配</a><a href="#p02"><span>02</span>缩放指数的复现实验</a><a href="#p03"><span>03</span>DeepSeek LLM 与数据分布</a><a href="#p04"><span>04</span>Engram 与模型容量</a><p>数据、强化学习与部署</p><a href="#p05"><span>05</span>数据质量与重复训练</a><a href="#p06"><span>06</span>DeepSeek-R1 与推理计算</a><a href="#p07"><span>07</span>过训练与推理成本</a><p>下游任务与能力预测</p><a href="#p08"><span>08</span>下游任务的准确率</a><a href="#p09"><span>09</span>生成任务的通过率</a><a href="#p10"><span>10</span>能力边界的时间变化</a></aside><a href="#toc" id="mobile">目录 ↑</a><main>
+<header id="intro">
+<div class="k">大语言模型研究 · 十篇论文精读导引 · DeepSeek 专题版</div>
+<h1>从训练计算量到任务表现，<br/>缩放定律能够预测什么？</h1>
+<p>在训练一个大语言模型之前，研究者需要决定采用多大的模型、准备多少数据，以及怎样分配有限的计算资源。如果他们能从成本较低的实验中推测大规模训练的结果，就有机会在正式训练开始前比较不同方案。缩放定律（scaling law）研究的是模型表现与规模之间可以用数学关系描述的变化趋势。</p>
+<p>这十篇论文所研究的预测对象逐渐发生了变化。最初的问题是怎样使预训练损失尽可能低。随后，研究者开始关心这个损失能否预示解题成绩、允许多次作答能带来多少收益，以及这一代模型提供的经验能否用于下一代模型。预测对象发生变化时，原有公式中的变量和验证方法也需要重新检查。</p>
+<h3>怎样安排第一轮阅读</h3>
+<p>如果你想研究 DeepSeek 的能力变化，建议先读<a href="#p01">第一篇的图 3</a>，再读<a href="#p03">第三篇的表 4</a>，比较不同语料下的计算分配。接下来用<a href="#p04">第四篇的图 3</a>理解计算量相近时模型容量怎样变化。最后对照<a href="#p06">第六篇的图 1 和图 18</a>与<a href="#p09">第九篇</a>，区分训练策略、单次思考长度和多次尝试的影响。</p>
+<p>每篇开头先概括研究动机与论文结论。正文解释作者如何设计对照实验、怎样从数据中估计参数，以及图表在论证中承担什么作用。应用部分以假设情境说明如何迁移研究方法。文中的教学算例均与论文实测结果分开说明。</p>
+<h3>本导读采用的基本术语</h3><dl>
+<dt>大语言模型与 token</dt><dd>大语言模型（large language model，LLM）将文本切分成称为 token 的单位。一个 token 可以对应一个汉字、一个单词或单词的一部分。论文在数字后用 M、B 和 T 分别表示百万、十亿和万亿。例如，7B 参数表示 70 亿个参数。</dd>
+<dt>训练计算量与 FLOPs</dt><dd>FLOPs 表示完成一次训练累计执行的浮点运算次数。模型架构和硬件利用率会影响实际耗时。即使两次训练消耗了相同的 FLOPs，所需时间也可能不同。</dd>
+<dt>训练记录与 checkpoint</dt><dd>研究者会在训练过程中保存模型状态，这些存档称为 checkpoint。对同一模型的多个存档进行评测，可以观察训练量增加后模型的表现如何变化。</dd>
+<dt>验证损失与下游评测</dt><dd>验证损失（validation loss）衡量模型在留出的数据上预测下一个 token 的表现，通常越低越好。下游评测（downstream evaluation）则考察模型完成具体任务的能力，例如答对数学题的比例或生成程序通过测试的概率。</dd>
+<dt>幂律与对数坐标</dt><dd>若 y = Ax<sup>a</sup>，那么每当 x 增加到两倍，y 就会变成原来的 2<sup>a</sup> 倍。将横轴和纵轴都换成对数刻度以后，幂律对应一条斜率为 a 的直线。读图前应确认作者对哪个量取了对数，以及是否先减去了一个常数项。</dd>
+<dt>拟合、插值与外推</dt><dd>拟合是利用观测值估计公式参数。假设实验覆盖 1 亿至 10 亿参数的模型，在这个范围内估计 5 亿参数模型的表现称为插值，进一步预测 50 亿参数模型的表现称为外推。外推时还需要检验原有关系能否延伸到更大的规模。</dd>
+<dt>规模阶梯与留出验证</dt><dd>研究者可以训练一组规模依次增大的模型，构成规模阶梯（scaling ladder）。将最大的一档暂时留出，用其余各档拟合后再预测这一档，便能在已知真实答案的情况下检验预测方法。</dd></dl>
+<p class="meta">页码从本地 PDF 第一页起算。点击图片可以放大，点击图下页码可以阅读原图注。第 3、4、6 篇标注 arXiv 首发年份，其他各篇沿用会议年份。R1 采用 86 页扩展版，图号和部分数据与早期版本有差异。</p>
+<nav><a href="#p01">阅读第一篇 →</a><a href="#end">阅读综合讨论</a></nav></header><article id="p01"><div class="k">01　参数量与训练数据量</div><h2>固定训练算力时，模型参数量与训练数据量应当如何分配？</h2><div class="meta">Training Compute-Optimal Large Language Models<br/>Hoffmann 等 · NeurIPS 2022　<a href="papers/01_Chinchilla_2203.15556.pdf" target="_blank">本地 PDF ↗</a>　<a href="https://arxiv.org/abs/2203.15556" target="_blank">arXiv ↗</a></div><nav aria-label="本篇目录" class="subnav"><a href="#p01-motive">研究动机</a><a href="#p01-result">论文结论</a><a href="#p01-method">研究方法</a><a href="#p01-figure">原图解读</a><a href="#p01-use">实际应用</a><a href="#p01-index">页码索引</a><a href="#p01-review">自测题</a></nav>
+<div class="paper-overview">
+<section class="chapter-part" id="p01-motive"><h3>研究动机</h3>
+<p>在 Chinchilla 发表之前，大语言模型（large language model，LLM）的参数规模增长很快，训练时处理的 token 数量却增长得慢得多。例如，GPT-3 和 Gopher 分别包含 1750 亿和 2800 亿个参数，两者在预训练阶段都处理了约 3000 亿个 token。研究者已经知道，增加参数通常能够降低语言模型的预测损失。Hoffmann 等人进一步追问，如果训练所能消耗的计算量已经确定，继续增加参数是否仍然是最有效的选择？</p>
+<p>这个问题之所以值得重新研究，还因为早期工作对训练时长的处理可能影响结论。假设研究者原计划训练十万步，并让学习率在最后阶段逐渐降低。当他们取出第一万步的模型来估计只训练一万步的效果时，这个模型尚未经历原计划中的学习率衰减。如果事先知道训练将在第一万步结束，研究者本来可以提前安排衰减。两种情况下模型处理的 token 数相同，训练结束时的损失却可能不同。作者在附录图 A1 中检验了这一点。</p>
+<small><a href="papers/01_Chinchilla_2203.15556.pdf#page=3" target="_blank">第 2 节 · PDF 第 3 页 ↗</a></small>
+</section>
+<section class="chapter-part" id="p01-result"><h3>论文结论</h3>
+<p>作者采用三种方法估计最优训练配置，结果都表明，在论文考察的模型架构和数据分布下，随着训练计算量增加，最优参数量与训练 token 数应当以接近的比例增长。随后，作者在与 Gopher 相同的训练计算预算下，将参数量降至 700 亿，并将训练量增至 1.4 万亿个 token。采用这一方案训练的 Chinchilla 在多项下游评测中超过了 Gopher，也降低了部署时的显存需求。</p>
+<small><a href="papers/01_Chinchilla_2203.15556.pdf#page=8" target="_blank">表 2 · PDF 第 8 页 ↗</a>　<a href="papers/01_Chinchilla_2203.15556.pdf#page=11" target="_blank">表 6 · PDF 第 11 页 ↗</a></small>
+</section>
+</div>
+<section class="chapter-part" id="p01-method"><h3>为什么增加模型参数会改变可用的数据量</h3>
+<p>语言模型每读到一个位置，就根据前面的上下文为可能出现的下一个 token 分配概率。假设真实答案是“雨”，模型给它分配的概率为 0.8，那么这一个位置的负对数损失约为 0.223。如果它只分配了 0.2 的概率，损失就会增至约 1.609。把大量位置的损失取平均，便得到衡量模型预测能力的交叉熵损失。比较两个模型时，应当尽量使用相同的评测文本、分词方式和计量单位。</p>
+<p>模型每处理一个 token，都要完成一次前向计算，并在训练时通过反向传播计算梯度。对文中研究的稠密 Transformer，设参数量为 N，累计训练 token 数为 D，训练消耗的浮点运算次数为 C，可以采用下列近似关系。</p>
+<div class="eq">C ≈ 6ND</div>
+<p>这里的系数 6 来自对主要矩阵运算开销的近似估算。这个关系省略了部分依赖上下文长度和具体实现的计算，因此适合帮助理解数量级。固定 C 后，参数量扩大到两倍，就只能处理约一半的 token。于是，研究者需要同时考虑模型能够表示多复杂的规律，以及它有多少机会从样本中学到这些规律。</p>
+</section>
+<section class="chapter-part" id="p01-section4"><h3>作者如何从四百多个模型中估计最优配置</h3>
+<p>第一种方法从完整的训练轨迹出发。研究者固定若干种模型尺寸，为每种尺寸安排不同的训练长度，并使学习率调度尽量与计划训练时长匹配。随后，他们考察各条曲线在某一计算预算附近能够达到的最低损失。随着预算发生变化，表现最好的模型尺寸也可能发生变化。将这些最低点连接起来，就能得到计算预算与最低可达损失之间的经验关系。</p>
+<p>第二种方法直接控制训练计算量。作者设置了九档训练预算，范围从 6×10¹⁸ 到 3×10²¹ FLOPs。研究者为每档预算选择一系列大小不同的模型，再根据模型尺寸反推每个模型能训练多少 token。所有候选都完成各自的训练计划后，研究者比较最终损失，并在观测点附近拟合抛物线来估计最低点。这种做法称为 IsoFLOP 分析。由于任意两种方案的计算开销相近，研究者可以直接比较把同一笔预算用于增加参数或增加训练数据的效果。</p>
+</section>
+<section class="chapter-part" id="p01-figure"><h3>图 3 如何将独立实验转化为规模预测</h3>
+<figure class="paper-figure"><a href="figures/01_figure_3.png" target="_blank"><img alt="第 01 篇论文原图 · Figure 3，见 PDF 第 6 页" height="423" loading="lazy" src="figures/01_figure_3.png" width="1461"/></a><figcaption>第 01 篇论文原图 · Figure 3 · <a href="papers/01_Chinchilla_2203.15556.pdf#page=6" target="_blank">PDF 第 6 页与原图注</a> · 点击图可放大</figcaption></figure>
+<p>图 3 左侧的每条彩色曲线对应一个固定的计算预算。在同一条曲线上向右移动时，模型参数量增加，能够处理的 token 数随之减少。曲线左侧的模型从扩大容量中获益较多，右侧的模型则可能因为训练量不足而表现较差。曲线的最低点给出了该预算下估计的最优参数量。</p>
+<p>中图用一个点表示每档预算及其对应的最优参数量，右图则使用相应的最优 token 数。因为两条坐标轴都取了对数，幂律在图中呈现为直线，斜率就是增长指数。图中的绿色标记表示把这条关系外推到 Gopher 的计算预算后得到的估计。读图时尤其要注意，拟合曲线最低点的位置和最低点本身的损失是两个不同的研究对象。若谷底很平缓，两种尺寸的性能可能非常接近，即便它们的参数量相差较多。</p>
+</section>
+<section class="chapter-part" id="p01-section6"><h3>怎样从损失函数推导出参数量的增长指数</h3>
+<p>第三种方法尝试用一个公式同时描述不同参数量和训练量下的损失。论文第 3.3 节采用了下面的函数，其中五个常数都根据训练实验估计。</p>
+<div class="eq">L(N,D) = E + A/N<sup>α</sup> + B/D<sup>β</sup></div>
+<p>作者把 E 理解为理想模型在给定数据分布上仍会面临的不确定性。即使上下文完全相同，一句话也可能存在多种合理的后续内容。第二项描述模型容量有限带来的额外损失，第三项描述训练样本与优化步数有限带来的额外损失。把两类影响写成相加的形式是一项建模假设，其合理性需要用实测数据检验。</p>
+<p>将 D ≈ C/(6N) 代入后，最后一项就变成 B(6N/C)<sup>β</sup>。在 C 固定时，增大 N 会压低容量项，却会抬高训练不足项。对 N 求导并令导数为零，可以得到最优点满足 αA/N<sup>α</sup> = βB/D<sup>β</sup>。再把预算关系代入，得到两个最优量各自的增长速度。</p>
+<div class="eq">N★ ∝ C<sup>β/(α+β)</sup>，D★ ∝ C<sup>α/(α+β)</sup></div>
+<p>当 α 与 β 相近时，两个指数都接近 1/2。此时把预算扩大到原来的四倍，参数量与训练量就分别扩大到约两倍。这个推导也解释了一个常见疑问。两个量增长得一样快，只能说明它们的比值近似稳定。比值的具体大小还取决于 A、B 等系数。论文中 Chinchilla 的训练量除以参数量约为 20，这个数字需要结合具体实验理解。</p>
+<div class="lab"><h3>最优参数量和训练量怎样随预算增长？</h3><label>把训练预算变成原来的几倍？<input id="r1" max="20" min="1" type="range" value="4"/></label><output id="o1"></output><small>算例假定两个增长指数均为 0.5，因此每个参数对应的 token 数保持稳定。</small></div>
+</section>
+<section class="chapter-part" id="p01-section7"><h3>三种估计如何接受大规模实验的检验</h3>
+<p>表 2 给出的最优参数量指数依次为 0.50、0.49 和 0.46。在实验覆盖的范围内，它们支持相似的增长趋势。外推到 Gopher 的训练预算后，三种方法给出的最优参数量已经分散到约 400 亿至 700 亿之间。作者综合数据可用性与计算效率，选择了区间的上端，并实际训练 Chinchilla。这个过程说明，即便几种方法对增长趋势的判断接近，工程决策仍需考虑它们给出的绝对规模相差多少。</p>
+<p>表 6 报告了 MMLU 的结果。该评测涵盖 57 个学科任务，在向模型提供五个示例后，Gopher 的平均准确率为 60.0%，Chinchilla 为 67.6%，相差 7.6 个百分点。第 4.1 节还说明，作者调整了 MassiveText 内部各类语料的比例，并将优化器从 Adam 改为 AdamW。因此，大规模比较验证了新训练方案的整体效果。若要精确估计参数与数据配比各自的贡献，还需要更严格的单因素对照。</p>
+</section>
+<section class="chapter-part" id="p01-section8"><h3>为什么研究者还要检查损失曲线是否存在弯曲</h3>
+<p>在附录 E 中，作者把计算效率前沿上的点按规模划分成三段，分别进行线性拟合。他们发现，不同区间给出的外推结果存在差异。也就是说，对数坐标中的关系虽然接近直线，仍然存在轻微的弯曲。在拟合附近，这点差别也许很难通过肉眼辨认。预测距离越远，斜率差异累积起来的影响就越大。</p>
+<p>如果你想复核这个现象，可以先用较小规模的点拟合，再把中等规模的实验纳入拟合，最后比较两者对同一大模型的估计。若预测随着拟合区间持续向一个方向移动，就应该把这种变化作为不确定性的来源。第二篇进一步说明，即使采用同一组模型，计算口径也可能改变斜率的估计。</p>
+</section>
+<section class="practice" id="p01-use"><h3>实际应用与延伸讨论</h3>
+<h4>实际应用中怎样为一次预训练确定候选规模</h4>
+<p>假设一个团队已经训练了 10 亿参数的模型，使用了 200 亿个 token。现在训练预算扩大到四倍。若沿用论文的近似关系，团队可以把 20 亿参数、400 亿个 token 作为候选，同时考察 10 亿参数配 800 亿个 token，以及 40 亿参数配 200 亿个 token。三个方案中的 N 与 D 的乘积相同，适合用来比较资源分配方式。</p>
+<p>在真正投入大规模训练前，团队可以先在较低预算下建立几条等算力曲线，估计最低点的位置和附近的性能差距。如果较小模型的损失只比最优值略高，却能在现有设备上运行，那么推理需求可能改变最终选择。第七篇将在这个基础上进一步讨论，为什么实际部署常常会主动偏离预训练阶段的最优配比。</p>
+</section>
+<section id="p01-index"><h3>原文阅读索引</h3><div class="refs">
+<a href="papers/01_Chinchilla_2203.15556.pdf#page=3" target="_blank"><b>第 3 页</b><span>第 2 节解释了早期工作怎样使用训练期间的损失，以及这种做法可能引入什么偏差。</span></a>
+<a href="papers/01_Chinchilla_2203.15556.pdf#page=6" target="_blank"><b>第 6 页</b><span>图 3 和公式（2）分别展示了等算力实验和参数化损失函数。</span></a>
+<a href="papers/01_Chinchilla_2203.15556.pdf#page=7" target="_blank"><b>第 7 页</b><span>公式（4）给出了参数量和训练量的最优增长指数，读者可以据此核对推导。</span></a>
+<a href="papers/01_Chinchilla_2203.15556.pdf#page=8" target="_blank"><b>第 8 页</b><span>表 2 比较了三种估计方法，表 3 列出了不同模型规模对应的建议训练量。</span></a>
+<a href="papers/01_Chinchilla_2203.15556.pdf#page=9" target="_blank"><b>第 9 页</b><span>第 4.1 节交代了 Chinchilla 与 Gopher 除规模之外的训练差异。</span></a>
+<a href="papers/01_Chinchilla_2203.15556.pdf#page=11" target="_blank"><b>第 11 页</b><span>表 6 报告了两款模型在相同示例数下的 MMLU 平均准确率。</span></a>
+<a href="papers/01_Chinchilla_2203.15556.pdf#page=23" target="_blank"><b>第 23 页</b><span>附录图 A1 检验了学习率调度周期与实际训练时长不匹配时的影响。</span></a>
+<a href="papers/01_Chinchilla_2203.15556.pdf#page=28" target="_blank"><b>第 28 页</b><span>附录图 A5 比较了分别使用不同规模区间拟合时的预测结果。</span></a>
+</div></section>
+<section class="chapter-part" id="p01-review"><h3>自测与推理</h3>
+<p>如果训练算力扩大到九倍，能否直接断言最优模型的参数量将扩大到三倍，并且每个参数仍然需要 20 个 token？</p>
+<details><summary>展开参考解答</summary>
+<p>在增长指数恰好为 0.5 的近似下，参数量和 token 数都会扩大到三倍。要进一步断言比值为 20，还需要知道原有配比，以及新实验是否沿用相同的数据分布、模型结构与优化方法。可以先估计指数，再单独检验比例常数是否适用。</p>
+</details>
+</section>
+<nav><a href="#intro">回到入门词表 ↑</a><a href="#p02">下一篇 · 两条曲线的分歧 →</a></nav></article><article id="p02"><div class="k">02　计算最优指数的估计</div><h2>为什么不同研究会得到不同的计算最优缩放规律？</h2><div class="meta">Resolving Discrepancies in Compute-Optimal Scaling of Language Models<br/>Porian 等 · NeurIPS 2024　<a href="papers/02_Resolving_Discrepancies_2406.19146.pdf" target="_blank">本地 PDF ↗</a>　<a href="https://arxiv.org/abs/2406.19146" target="_blank">arXiv ↗</a></div><nav aria-label="本篇目录" class="subnav"><a href="#p02-motive">研究动机</a><a href="#p02-result">论文结论</a><a href="#p02-method">研究方法</a><a href="#p02-figure">原图解读</a><a href="#p02-use">实际应用</a><a href="#p02-index">页码索引</a><a href="#p02-review">自测题</a></nav>
+<div class="paper-overview">
+<section class="chapter-part" id="p02-motive"><h3>研究动机</h3>
+<p>Kaplan 等人和 Hoffmann 等人研究了同一个问题。给定训练计算量 C，研究者应该选择多大的语言模型，才能使训练结束时的损失尽可能低？两项工作都发现，最优参数量与计算量之间存在相当规则的幂律关系。然而，早期研究给参数增长分配了更高的权重，Chinchilla 则建议让参数量和训练 token 数大致同步增长。随着预测范围继续扩大，两套建议之间的差距也会扩大。</p>
+<p>Hoffmann 等人曾提出一种解释。早期研究从较长的训练轨迹中读取中间损失，学习率还没有充分衰减，这可能使短训练方案看起来不够理想。Porian 等人意识到，要判断这个解释能说明多大比例的分歧，需要在同一套实验环境里复现两种结果，并观察不同设置分别如何影响预测。因此，他们把关于幂律指数的分歧转化成了一组可以逐项检验的对照实验。</p>
+<small><a href="papers/02_Resolving_Discrepancies_2406.19146.pdf#page=2" target="_blank">图 1 · PDF 第 2 页 ↗</a></small>
+</section>
+<section class="chapter-part" id="p02-result"><h3>论文结论</h3>
+<p>在 OpenWebText2 和 RefinedWeb 两套语料上，作者都观察到了相似的变化。将输出层纳入计算量统计、缩短不合适的学习率预热阶段，并按照模型规模调整优化器超参数后，估计出的最优参数量增长指数接近 0.5。以 RefinedWeb 为例，在计入输出层计算量并修正预热时长后，作者如果只进一步引入余弦学习率衰减，最优参数量的增长指数就会从约 0.60 降至约 0.57，仍然高于 0.5。在作者的实验条件下，采用经过调节的优化器，即使省去后期的学习率衰减，也能够得到接近 Chinchilla 的指数。</p>
+<small><a href="papers/02_Resolving_Discrepancies_2406.19146.pdf#page=5" target="_blank">表 1 · PDF 第 5 页 ↗</a>　<a href="papers/02_Resolving_Discrepancies_2406.19146.pdf#page=6" target="_blank">第 3.5 节 · PDF 第 6 页 ↗</a></small>
+</section>
+</div>
+<section class="chapter-part" id="p02-method"><h3>一条直线的斜率为什么会影响训练决策</h3>
+<p>沿用第一篇的记号，用 N★ 表示某个训练预算下损失最低的参数量。研究者希望用一条简单的幂律概括不同预算对应的最优点，其中 K 决定整条曲线的位置，a 决定参数量随算力增长的速度。</p>
+<div class="eq">N★(C) = K · C<sup>a</sup></div>
+<p>将等式两边取对数，便得到 log N★ = log K + a log C。这意味着，当算力增至原来的十倍时，预测的最优参数量将增至原来的 10<sup>a</sup> 倍。若两种方法在某个较小预算下给出相似的建议，指数只要相差 0.3，向外推算两个数量级后，它们所预测的模型尺寸就可能相差约四倍。</p>
+<p>实际研究还多了一层不确定性。研究者首先从若干离散的训练结果估计每档预算对应的最优尺寸，然后才用这些估计值拟合直线。如果第一步在小预算下产生了系统偏差，第二步很可能把这种偏差记录为增长速度的变化。为此，作者专门考察了哪些实验设置会对小模型和大模型产生不同程度的影响。</p>
+</section>
+<section class="chapter-part" id="p02-section4"><h3>计算预算的统计口径为什么会改变指数</h3>
+<p>语言模型在得到最后一层的隐藏状态后，还需要计算词表中每个候选 token 的分数。假设隐藏向量的维度为 d，词表大小为 V，那么输出投影涉及一个规模约为 d×V 的矩阵。即使输入嵌入层和输出层共享同一组权重，模型每次生成预测时仍然需要执行这部分运算。</p>
+<p>当词表大小相近时，输出投影可能占小模型总计算量的较大比例。遗漏这部分开销会使小模型显得比实际更便宜。由于不同尺寸模型受到的影响不同，修正统计口径后，各个观测点移动的距离也不同，最终拟合直线的斜率就可能发生变化。这解释了为什么一项看似只关系到计数的问题，会影响关于模型发展方向的判断。</p>
+</section>
+<section class="chapter-part" id="p02-section5"><h3>学习率和批大小如何改变实验结果</h3>
+<p>学习率决定优化器每次更新参数时采用多大的步长。训练初期，研究者通常让学习率逐渐增加，以降低训练出现剧烈波动的风险，这一阶段称为 warmup。假设两个实验各自计划更新 1000 次和 10000 次，都用前 500 次更新进行预热，那么它们分别有 50% 和 5% 的训练过程处于预热阶段。名义上相同的设置，在这里产生了不同的实际训练经历。</p>
+<p>另一个相关变量是 batch size，即每次参数更新汇总多少个 token 的梯度。若累计训练量为 D，每批包含 B 个 token，更新次数约为 D/B。较短的实验若采用很大的 batch，模型在训练结束前可能只更新几百次。为了判断小模型的表现是否受到限制，作者在一系列规模上联合搜索 batch size 和学习率，并用更大的模型检验推算出的设置。</p>
+<p>改变 batch size 还会影响 AdamW 对梯度平方的估计。较小的 batch 往往带来更剧烈的梯度波动，控制平滑程度的 β₂ 因而也会影响结果。第 3.5 节报告，作者起初沿用 0.95，随后将 0.99 和 0.999 纳入搜索，在较小 batch 下观察到了改善。这个细节说明，优化器中的几个参数可能共同决定一种训练配置能达到的性能。</p>
+</section>
+<section class="chapter-part" id="p02-figure"><h3>图 1 怎样呈现导致分歧的实验因素</h3>
+<figure class="paper-figure"><a href="figures/02_figure_1.png" target="_blank"><img alt="第 02 篇论文原图 · Figure 1，见 PDF 第 2 页" height="801" loading="lazy" src="figures/02_figure_1.png" width="1254"/></a><figcaption>第 02 篇论文原图 · Figure 1 · <a href="papers/02_Resolving_Discrepancies_2406.19146.pdf#page=2" target="_blank">PDF 第 2 页与原图注</a> · 点击图可放大</figcaption></figure>
+<p>图中每个子图都在描述最优参数量与计算预算的关系。横轴代表计算预算，纵轴代表估计的最优模型大小。以 RefinedWeb 为例，复现早期实验设置时，指数约为 0.835。将输出层计算量纳入统计后，指数下降到 0.706。调整预热时长后，指数进一步降到 0.602。前面几次调整的作用可以通过这些连续对照来理解。</p>
+<p>到这里，作者分别考察了两种方案。一种方案增加余弦学习率衰减，得到约 0.571 的指数。另一种方案重新选择优化器参数，并在没有后期衰减的条件下得到约 0.497 的指数。图中的箭头和表 1 的实验名称需要结合起来阅读。若把最后两行当成连续追加的操作，就会误以为最后的结果同时依赖这两项改动。</p>
+</section>
+<section class="chapter-part" id="p02-section7"><h3>为什么很高的拟合优度仍然不足以证明外推可靠</h3>
+<p>表 1 中，复现配置和最后的优化器调参配置分别取得了 0.999 和 0.997 的拟合优度 R²。它们都能很好地描述各自的观测点。以每条曲线自身的起点为基准，将预算增加至十倍后，前一条曲线建议把参数量增加至约 6.84 倍，后一条曲线则建议增加至约 3.14 倍。</p>
+<div class="lab"><h3>两种增长指数会给出怎样的规模建议？</h3><label>预算倍数<input id="r2" max="20" min="1" type="range" value="10"/></label><output id="o2"></output><small>这里分别按照 0.835 和 0.497 计算模型参数量相对于各自起点的增长倍数。</small></div>
+<p>这里存在两个层次的误差。即使点与拟合直线之间的残差很小，生成这些点的训练过程也可能偏向某一类模型。图 1 中指数的置信区间可以描述给定实验设置下估计的波动。当研究者改变 FLOPs 计算方法或优化器配置时，原有置信区间未必能覆盖新设置下的结果。阅读一篇 scaling law 论文时，应当同时考察作者如何获得数据，以及作者如何处理这些数据。</p>
+</section>
+<section class="chapter-part" id="p02-section8"><h3>如何判断指数差异是否真的会带来明显的性能差异</h3>
+<p>当两套公式建议的参数量相差一倍时，决策者还应追问，按其中一个建议训练究竟会多损失多少性能。论文第 4.1 节将注意力从最低点的位置转向最低损失的数值。这个转变很有必要，因为在一条相当平缓的等算力曲线上，最低点的位置容易受观测噪声影响，而最低点附近一段范围内的损失差别可能很小。</p>
+<p>若希望复核这种现象，可以在预测最优尺寸的两侧各选择一个候选，把三种配置放到同一个计算预算下重新比较。若获得的损失差异与更换随机种子带来的差异相当，研究者就可以报告一个性能接近的规模范围。下一篇将保留等算力实验的思路，考察换用另一套训练数据后，估计出的最优规模会怎样变化。</p>
+</section>
+<section class="practice" id="p02-use"><h3>实际应用与延伸讨论</h3>
+<h4>实际应用中怎样判断新架构是否更节省计算量</h4>
+<p>假设团队准备比较两种语言模型架构。一种架构在小模型上表现得更好，研究者据此预测它在大规模训练时也会领先。根据这篇论文，可以先查明两组实验如何统计输出层及其他额外模块的运算量，再比较每组实验的优化步数、预热占比和超参数搜索范围。如果其中一种架构使用了为自身专门调节的学习率，另一种架构也应获得相近的调参机会。</p>
+<p>接下来，可以让两种架构各自在低、中、高三档计算预算下训练，并把最高一档保留到最后。用前两档提出预测，再比较最高一档的实测结果。若两条曲线的相对位置随调参而反复变化，团队便有理由将调参敏感性也列为架构评价的一部分。论文中的具体指数来自特定架构与语料，这种对照思路则可以迁移到新的训练方案中。</p>
+</section>
+<section id="p02-index"><h3>原文阅读索引</h3><div class="refs">
+<a href="papers/02_Resolving_Discrepancies_2406.19146.pdf#page=2" target="_blank"><b>第 2 页</b><span>图 1 展示了不同实验配置下最优参数量随计算量变化的斜率。</span></a>
+<a href="papers/02_Resolving_Discrepancies_2406.19146.pdf#page=3" target="_blank"><b>第 3 页</b><span>第 2 节定义了计算最优性，并说明作者如何比较不同模型的训练表现。</span></a>
+<a href="papers/02_Resolving_Discrepancies_2406.19146.pdf#page=5" target="_blank"><b>第 5 页</b><span>表 1 汇总了两套语料上的指数、区间估计和拟合优度。</span></a>
+<a href="papers/02_Resolving_Discrepancies_2406.19146.pdf#page=6" target="_blank"><b>第 6 页</b><span>第 3.5 节解释了研究者为什么需要同时调整批大小、学习率和 β₂。</span></a>
+<a href="papers/02_Resolving_Discrepancies_2406.19146.pdf#page=7" target="_blank"><b>第 7 页</b><span>图 3 展示了最优批大小和学习率怎样随参数量变化。</span></a>
+<a href="papers/02_Resolving_Discrepancies_2406.19146.pdf#page=8" target="_blank"><b>第 8 页</b><span>图 5 考察了研究者可以使用的计算预算如何影响指数估计。</span></a>
+<a href="papers/02_Resolving_Discrepancies_2406.19146.pdf#page=10" target="_blank"><b>第 10 页</b><span>第 5.2 节讨论了实验设置对结论适用范围的限制。</span></a>
+</div></section>
+<section class="chapter-part" id="p02-review"><h3>自测与推理</h3>
+<p>如果所有实验的计算量都被低估了同样的百分比，幂律指数一定会改变吗？</p>
+<details><summary>展开参考解答</summary>
+<p>设记录的计算量为真实值的固定倍数 q。将真实计算量替换为记录值除以 q 后，比例系数变成 K/q<sup>a</sup>，指数依然是 a。本文的输出层问题之所以会改变斜率，是因为遗漏的运算量占比随模型大小变化。这个推导也解释了为什么需要分别核对各个规模的统计口径。</p>
+</details>
+</section>
+<nav><a href="#intro">回到入门词表 ↑</a><a href="#p03">下一篇 · DeepSeek LLM 与算力分配 →</a></nav></article><article id="p03"><div class="k">03　DeepSeek LLM 与数据分布</div><h2>换一套训练语料，Chinchilla 的最优分配规律还适用吗？</h2><div class="meta">DeepSeek LLM: Scaling Open-Source Language Models with Longtermism<br/>DeepSeek-AI · 2024　<a href="papers/03_DeepSeek_LLM_2401.02954.pdf" target="_blank">本地 PDF ↗</a>　<a href="https://arxiv.org/abs/2401.02954" target="_blank">arXiv ↗</a></div><nav aria-label="本篇目录" class="subnav"><a href="#p03-motive">研究动机</a><a href="#p03-result">论文结论</a><a href="#p03-method">研究方法</a><a href="#p03-figure">原图解读</a><a href="#p03-use">实际应用</a><a href="#p03-index">页码索引</a><a href="#p03-review">自测题</a></nav><div class="paper-overview"><section class="chapter-part" id="p03-motive"><h3>研究动机</h3><p>假设实验室准备用一批中英文资料训练自己的 LLM。第一篇论文给了你一个方便的起点。若把训练计算预算扩大四倍，可以考虑把参数量和训练 token 数各扩大到原来的两倍。第二篇又提醒你，优化器设置和算力统计方式会改变实验结果。现在还有一个实际问题。如果实验室已经重新筛选了语料，去年用旧数据测出的配比，今年还能沿用吗？</p><p>DeepSeek 团队在开发 7B 和 67B 模型时面临类似的决策。随着数据处理流程不断改进，团队调整了各类文本的比例。同一批算力既可以用来训练容量更大的模型，也可以让模型接触更多文本。一次正式训练只能检验其中一种选择。作者希望先在小规模实验中找出规律，再用大模型检查预测是否可靠。</p></section><section class="chapter-part" id="p03-result"><h3>论文结论</h3><p>在论文所用的新版内部语料上，最优的单个 token 训练计算量随总预算的 0.5243 次方增长，最优训练 token 数随预算的 0.4757 次方增长。两者都接近平方根关系。换用早期语料或 OpenWebText2 后，两个指数的相对大小和差距发生了变化。团队据此提出，数据质量可能影响算力分配。由于各套语料的来源、规模和构成也有差别，这些实验还无法单独确定质量的作用。</p></section></div><section class="chapter-part" id="p03-method"><h3>为什么要先弄清楚一个 token 花费多少计算量</h3><p>设想两个参数量相近的 Transformer，一个训练时每次读取很短的文本，另一个需要处理很长的上下文。在标准的全注意力机制中，每个位置都要和其他相关位置计算注意力分数。序列越长，每个 token 平均需要处理的位置就越多。只要参数量保持不变，常用的 6N 近似就会给出相同的单 token 训练开销，因而忽略这部分差异。</p><p>作者用 M 表示按论文口径计算的每个 token 的非嵌入部分训练浮点运算量，用 D 表示训练 token 总数。下式描述了实验中采用的预算约束。</p><div class="eq">C = M × D</div><p>阅读表 3 时，可以先看最右边两列。作者分别用不计嵌入参数的 N₁ 和全部参数 N₂ 估算计算量，再除以 M。比值越接近 1，说明近似越准确。表中最小模型的 6N₁/M 只有 0.43，最大模型的相应比值达到 0.92。这种误差会随规模改变，因而有可能影响拟合直线的斜率。</p><p>这里很容易出现一个误解。假如所有模型的计算量都低估了一半，那么在双对数图上，把所有横坐标乘以二只会让点集整体平移。现在小模型与大模型被低估的比例不同，点与点之间的距离也发生了变化。第二篇讨论的算力统计口径问题，在这里可以直接从表格读出来。</p></section><section class="chapter-part" id="p03-section4"><h3>作者怎样把一次昂贵的选择拆成一系列小实验</h3><p>作者先研究了 batch size 和学习率随预算变化的趋势。batch size 表示模型每次更新参数时处理的一批数据有多大，学习率则影响每次调整参数的幅度。假如把适合小模型的训练设置直接搬到较大的模型上，观察到的损失差距就可能混入优化不充分的影响。图 2 和图 3 展示了团队怎样为后续实验选取这些设置。</p><p>接下来，作者在 10¹⁷ 至 3 × 10²⁰ FLOPs 之间选取八档计算预算，每档尝试约十种模型与数据的组合。每次提高 M，就要相应减少 D，才能维持这一档的预算。训练结束后，团队在一份独立的、包含一亿个 token 且分布与训练集相近的验证集上比较各个模型。</p><p>论文采用 bits per byte，简称 BPB，衡量模型预测文本的效果。可以把它理解为按照模型给出的概率来编码这段文本时，平均每个原始字节需要多少比特。模型越能准确预测实际出现的内容，所需的平均编码长度就越短。以字节为分母有助于比较切词方式不同的结果，但仍然需要关心验证文本本身有多难。</p></section><section class="chapter-part" id="p03-figure"><h3>怎样从图 4 的三幅子图读出两个指数</h3><figure class="paper-figure"><a href="figures/03_DeepSeek_figure_4.png" target="_blank"><img alt="DeepSeek LLM · Figure 4" height="620" loading="lazy" src="figures/03_DeepSeek_figure_4.png" width="1635"/></a><figcaption>DeepSeek LLM · Figure 4 · <a href="papers/03_DeepSeek_LLM_2401.02954.pdf#page=11" target="_blank">PDF 第 11 页与原图注</a> · 点击图可放大</figcaption></figure><p>先看左图。沿着同一种颜色的曲线从左向右移动，计算预算保持不变，模型每处理一个 token 的计算量增加，同时读到的 token 数减少。曲线左端的模型读了很多文本，却可能没有足够容量利用这些信息。曲线右端的模型容量较大，却可能没有得到充分训练。最低点给出了这一档预算下损失最低的组合。</p><p>接着只保留每条曲线的最低点。把预算放在横轴，将对应的最优 M 放在纵轴，就得到中图要拟合的数据。改用对应的最优 D 作为纵轴，就得到右图。左右两种选择之间存在预算约束，所以这里得到的两个增长指数也相互关联。</p><div class="eq">M★ = 0.1715 × C<sup>0.5243</sup>　　D★ = 5.8316 × C<sup>0.4757</sup></div><p>把两个公式相乘，指数之和恰好为 1，前面的系数之积也接近 1。这与 M★D★ = C 一致。这个检查能帮助我们发现抄写错误，但无法证明公式在更大的预算下仍然准确。要检验外推能力，还得查看拟合时没有用过的结果。</p></section><section class="chapter-part" id="p03-section6"><h3>图 5 检验了哪一种预测</h3><figure class="paper-figure"><a href="figures/03_DeepSeek_figure_5.png" target="_blank"><img alt="DeepSeek LLM · Figure 5" height="630" loading="lazy" src="figures/03_DeepSeek_figure_5.png" width="1138"/></a><figcaption>DeepSeek LLM · Figure 5 · <a href="papers/03_DeepSeek_LLM_2401.02954.pdf#page=11" target="_blank">PDF 第 11 页与原图注</a> · 点击图可放大</figcaption></figure><p>图 5 把问题从“应该怎样分配预算”推进到“分配以后能达到多低的损失”。灰色小点代表较小规模实验，虚线表示根据这些结果拟合出的趋势，蓝色星号标出了 7B 和 67B 模型的表现。星号靠近预测曲线，说明小实验为大模型的验证损失提供了有用的估计。</p><p>这里可以做一个反向思考。假设某档预算对应的曲线底部非常平坦，几种差别很大的配置都能取得相近的损失。研究者即使准确预测了最低损失，也可能无法准确指出哪一个配置最好。因此，图 5 对损失预测的支持，不能直接用来证明图 4 给出的每个最优点都具有同样的精度。</p></section><section class="chapter-part" id="p03-section7"><h3>表 4 为什么比单独记住一个指数更有价值</h3><p>使用早期内部语料时，模型端和数据端的指数分别为 0.450 和 0.550。换用改进后的语料，两者变成 0.524 和 0.476。换成 OpenWebText2，两个数又变成 0.578 和 0.422。按照团队的内部评估，三套数据的质量依次提高。模型端的增长指数也呈现相同的次序。</p><p>可以用一笔假想预算体会这个差别。假设每套配方都从自己的最优起点出发，把算力增加到原来的 100 倍。按早期数据的指数，单 token 计算量应当增至约 7.94 倍。按新版数据的指数，这一数字约为 11.18 倍。若采用 OpenWebText2 的指数，则约为 14.32 倍。这些数字比较的是相对增长速度。三套配方的起点可能不同，仅凭指数无法排出它们在同一预算下的绝对模型大小。</p><p>另一处值得注意的对照是，表 4 中 Kaplan 团队和 DeepSeek 都使用了 OpenWebText2，却得到了不同的指数。回顾第二篇就能想到，除了语料，研究者还要逐项检查模型规模的定义、训练方法以及拟合范围。用“数据质量提高了”来解释所有研究之间的分歧，会遗漏这些同样重要的变化。</p></section><section class="practice" id="p03-use"><h3>实际应用与延伸讨论</h3><p>假设课程项目需要用教材和论坛问答训练一个程序设计助手。团队先在旧语料和筛选后的语料上各做三档预算实验，每档至少比较偏小、居中和偏大的三个模型。为了让结果容易解释，可以从同一批来源中分层抽样，尽量保持各编程语言的比例、文本长度和去重规则一致，并在同一份独立材料上评测。</p><p>将最高预算暂时留出后，团队可以比较两种预测。一种直接沿用旧配方的增长指数，另一种利用新数据重新估计。最后观察哪种方法推荐的配置在留出预算上损失更低，并检查程序通过测试的比例。如果重新拟合只带来很小的收益，就需要把额外实验的费用也计入决策。</p><p>第三篇到这里一直将模型端的开销压缩成一个 M。下一篇会进一步追问，如果两个模型每处理一个 token 所做的运算差不多，其中一个却拥有更大的查找表，它们能否获得相同的验证损失？</p></section><section class="chapter-part" id="p03-index"><h3>原文阅读索引</h3><div class="refs"><a href="papers/03_DeepSeek_LLM_2401.02954.pdf#page=7" target="_blank"><b>第 7 页</b><span>第 3 节交代了为什么需要重新估计缩放规律。</span></a><a href="papers/03_DeepSeek_LLM_2401.02954.pdf#page=8" target="_blank"><b>第 8 页</b><span>图 2 展示了作者怎样考察学习率与 batch size 的影响。</span></a><a href="papers/03_DeepSeek_LLM_2401.02954.pdf#page=9" target="_blank"><b>第 9 页</b><span>图 3 和第 3.2 节连接了超参数的选择与模型规模的定义。</span></a><a href="papers/03_DeepSeek_LLM_2401.02954.pdf#page=10" target="_blank"><b>第 10 页</b><span>表 3 比较了三种计算口径，式（3）写出了优化目标。</span></a><a href="papers/03_DeepSeek_LLM_2401.02954.pdf#page=11" target="_blank"><b>第 11 页</b><span>图 4 和式（4）给出分配规律，图 5 检查大模型的损失预测。</span></a><a href="papers/03_DeepSeek_LLM_2401.02954.pdf#page=12" target="_blank"><b>第 12 页</b><span>表 4 比较了不同数据集上的增长指数。</span></a></div></section><section class="chapter-part" id="p03-review"><h3>自测与推理</h3><p>算力扩大 16 倍时，有同学建议把 M 和 D 分别扩大 8 倍。他说两者都只拿了一半新增预算。这个方案符合预算吗？怎样按照新版语料的拟合结果修正？</p><details><summary>展开参考解答</summary><p>两个倍率相乘得到 64，超出了目标预算。按式（4），M 应增至约 4.28 倍，D 应增至约 3.74 倍，两者相乘约为 16。若只记得两个指数都接近 0.5，那么先各扩大四倍也是合理的初步估计。</p></details></section><nav><a href="#intro">回到入门词表 ↑</a><a href="#p04">下一篇 · Engram 与条件记忆 →</a></nav></article><article id="p04"><div class="k">04　Engram 与模型容量</div><h2>如果每个 token 的计算量相同，模型还可以怎样扩大容量？</h2><div class="meta">Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models<br/>Cheng 等 · 北京大学与 DeepSeek-AI · 2026　<a href="papers/04_Engram_2601.07372.pdf" target="_blank">本地 PDF ↗</a>　<a href="https://arxiv.org/abs/2601.07372" target="_blank">arXiv ↗</a></div><nav aria-label="本篇目录" class="subnav"><a href="#p04-motive">研究动机</a><a href="#p04-result">论文结论</a><a href="#p04-method">研究方法</a><a href="#p04-figure">原图解读</a><a href="#p04-use">实际应用</a><a href="#p04-index">页码索引</a><a href="#p04-review">自测题</a></nav><div class="paper-overview"><section class="chapter-part" id="p04-motive"><h3>研究动机</h3><p>在数据结构课上，我们通常会把反复使用的结果保存起来。例如，编译器处理同一个标识符时，可以先查符号表，再利用查到的信息继续分析程序。大语言模型也会反复遇见人名、固定短语和常见代码片段。模型怎样才能迅速取得这些片段的表示，把后续计算留给需要结合上下文才能解决的问题？</p><p>这个问题与第三篇有直接联系。两套模型每处理一个 token 的计算量可以相近，内部却可能保存着数量相差很大的参数。北京大学和 DeepSeek 的研究人员希望知道，在给定模型容量和计算预算的条件下，应该让多少参数承担可以直接查找的记忆功能，又应该让多少参数参与根据上下文选择的神经网络计算。</p></section><section class="chapter-part" id="p04-result"><h3>论文结论</h3><p>在论文考察的两档计算预算下，随着分配给专家网络的稀疏参数比例上升，验证损失先下降再上升。最优点附近约有 75% 至 80% 的稀疏参数预算用于专家，其余约 20% 至 25% 用于 Engram。在另一组实验中，作者保持专家网络的配置不变，单独增加记忆表容量，验证损失继续下降。这两项实验的预算约束不同，合起来才能解释作者为什么把条件记忆视为一个可以单独扩展的维度。</p></section></div><section class="chapter-part" id="p04-method"><h3>先从 MoE 理解总参数和激活参数</h3><p>在普通的前馈层中，每个 token 都要经过同一组权重。混合专家模型（Mixture of Experts，MoE）把部分前馈计算交给许多组不同的网络。路由器读取当前位置的隐藏状态，给各个专家打分，并选出少数几个参与这次计算。遇到下一个 token 时，路由器可能选中另一组专家。</p><p>假设某层有 64 个大小相同的专家，每个 token 都选其中 4 个。现在将专家总数增加到 128，每次依旧选 4 个。可供选择的权重增加了一倍，真正执行的专家前馈计算量却大致不变。系统依然要为新参数提供存储空间，路由和跨设备通信的开销也可能改变。这个例子说明了为什么总参数量与实际计算量需要分别记录。</p><p>MoE 解决了如何按需调用专家的问题。作者接着问，对于局部形式已经足以提供大量信息的片段，模型能否直接根据 token 序列找到一组学到的向量？这便是条件记忆（conditional memory）的出发点。</p></section><section class="chapter-part" id="p04-figure"><h3>图 1 中的查表机制怎样利用上下文</h3><figure class="paper-figure"><a href="figures/04_Engram_figure_1.png" target="_blank"><img alt="Engram · Figure 1" height="921" loading="lazy" src="figures/04_Engram_figure_1.png" width="1631"/></a><figcaption>Engram · Figure 1 · <a href="papers/04_Engram_2601.07372.pdf#page=3" target="_blank">PDF 第 3 页与原图注</a> · 点击图可放大</figcaption></figure><p>从图的底部开始看。读到一个新 token 时，模块将它和前面的 token 组成不同长度的连续片段。长度为二的片段称为 bigram，长度为三的片段称为 trigram。这里的长度按 token 计算，一个英文单词可能贡献多个 token。模型把片段映射到记忆表中的位置，取出相应的向量，再把来自多个位置的结果拼接起来。</p><p>如果你学过哈希表，可以想象用一个确定的函数将局部片段转换为数组下标。两个不同的片段偶尔会落入同一个位置，这就是哈希冲突。Engram 使用多组哈希映射，使两个片段即使在其中一张表里冲突，也有机会通过其他表获得不同的表示。表里的向量随训练一起更新，读者无法直接打开某一行并把它当作一条完整的百科答案。</p><p>查到的内容还需要结合语境。假设一句话在讨论 Java 虚拟机，另一句话在介绍 Java 岛。即使局部片段相同，整句话需要的信息也不同。图中的门控机制利用主网络已经计算出的隐藏状态，判断应该让多少检索到的信息进入后续计算。示例中的词义区分只是帮助理解门控的作用，论文没有专门用这两句话测量门控值。</p></section><section class="chapter-part" id="p04-section5"><h3>图 3 左侧的 U 形曲线怎样得到</h3><figure class="paper-figure"><a href="figures/04_Engram_figure_3.png" target="_blank"><img alt="Engram · Figure 3" height="603" loading="lazy" src="figures/04_Engram_figure_3.png" width="1617"/></a><figcaption>Engram · Figure 3 · <a href="papers/04_Engram_2601.07372.pdf#page=7" target="_blank">PDF 第 7 页与原图注</a> · 点击图可放大</figcaption></figure><p>第 7 页式（7）定义了一个关键比例 ρ。作者用总参数量减去每个 token 激活的参数量，得到用于衡量稀疏容量的预算 Pₛ。一个 token 没有调用的专家，处理别的 token 时仍有可能被选中。这里的“未激活”针对单次计算而言。</p><div class="eq">Pₛ = P总 − P激活　　P专家稀疏部分 = ρ × Pₛ　　P记忆 = (1 − ρ) × Pₛ</div><p>横轴从左向右表示给专家的比例越来越大。最右端的 ρ = 1 对应纯 MoE 基线。沿曲线从右端向左走，研究者减少可供路由的专家数，把腾出的空间交给记忆表，同时维持每个 token 的激活预算。最初，验证损失有所下降。继续减少专家以后，模型可供选择的计算路径也随之减少，损失重新上升。</p><p>作者在约 57 亿和 99 亿总参数的模型上进行了两组实验，总参数量与激活参数量之比都保持在约 10。两条曲线的最低点出现在相近的横坐标。在较大的配置中，纯 MoE 的损失为 1.7248，在 ρ 接近 0.8 时降至 1.7109。两者相差 0.0139。这个数表示验证损失的变化，无法直接换算成考试准确率提高了多少个百分点。</p></section><section class="chapter-part" id="p04-section6"><h3>为什么右图看起来没有出现同样的转折</h3><p>如果把左右两张图都概括为“增加记忆容量”，就会产生一个疑问。左图中记忆过多会带来损失，右图中扩大记忆表却持续带来收益。这两种现象为何能够同时发生？</p><p>左图要求模型在固定容量内作出取舍。每给查找表增加一部分参数，就要减少一部分专家容量。右图允许总参数量增长，作者在固定主干配置的基础上增加查找表的槽位。每个 token 仍然只访问有限个位置，因而可以在基本维持单 token 算术开销的情况下扩充存储。左图测量了替换的收益，右图测量了追加容量的收益。</p><p>这种区分也解释了论文中两类曲线各自的用途。U 形曲线帮助我们在固定条件下寻找最低点。右图在双对数坐标上呈现的近似线性趋势，则帮助我们估计继续扩大记忆容量可能得到的收益。观察到两档预算下的最低点相近，仍然不足以断言所有未来模型都会采用同一个比例。</p></section><section class="chapter-part" id="p04-section7"><h3>从表 1 判断改进是否延伸到了实际任务</h3><p>第 9 页表 1 提供了一个很适合练习控制变量的比较。先看 MoE-27B 和 Engram-27B 两列。它们的总参数量都是 26.7B，按表中的统计口径，激活参数量都是 3.8B，训练量都是 262B tokens。研究者把路由专家从 72 个减少到 55 个，将约 5.7B 参数用于记忆表。</p><p>在这组比较中，验证损失从 1.634 降至 1.622，MMLU 的五样本准确率从 57.4% 提高到 60.4%。五样本表示题目前提供了五个示范。两项指标向有利方向变化，为架构改动的实际价值提供了证据。若想确定模型究竟通过什么机制取得这些进步，还要结合消融实验，分别检查检索、门控和插入位置的影响。</p><p>再看 Engram-40B。这个模型保留了相近的激活预算，但总参数量已经增加到 39.5B。若直接把它与 MoE-27B 比较，就会同时改变容量和架构。写作时可以明确区分两种结论。前一组比较回答相同总容量下怎样分配更好，后一组比较回答允许额外存储时模型还能取得多少进步。</p></section><section class="practice" id="p04-use"><h3>实际应用与延伸讨论</h3><p>假设一台服务器的 GPU 算力已经用得很充分，主机内存却还很充裕。开发者可以考虑将一部分记忆表放在主机内存中。由于查表地址能够根据输入的局部 token 提前算出，系统有机会在 GPU 执行前面几层计算的同时，预先把接下来要用的向量传过来。第 5 页图 2 展示了这一思路。</p><p>决定是否采用这种设计时，除了记录验证损失和 FLOPs，还应测量每秒处理的 token 数、单个请求的等待时间、主机内存占用和数据传输带宽。如果传输速度赶不上计算，即使查表只涉及少量算术运算，用户也会等得更久。计算复杂度课上说的一次常数时间访问，在真实机器上仍然需要花费时间。</p><p>将这一篇和第五篇放在一起，还能区分两种容易混淆的重复。训练材料反复出现，影响模型可以从语料中获得多少新信息。模型在不同上下文中反复处理同一短语，则涉及如何更有效地利用已经学到的表示。两种问题对应不同的实验设计。</p></section><section class="chapter-part" id="p04-index"><h3>原文阅读索引</h3><div class="refs"><a href="papers/04_Engram_2601.07372.pdf#page=3" target="_blank"><b>第 3 页</b><span>图 1 展示了局部片段经过哈希查找后怎样进入主网络。</span></a><a href="papers/04_Engram_2601.07372.pdf#page=4" target="_blank"><b>第 4 页</b><span>第 2.3 节解释了上下文怎样控制检索信息的权重。</span></a><a href="papers/04_Engram_2601.07372.pdf#page=5" target="_blank"><b>第 5 页</b><span>图 2 展示了如何安排数据传输与计算。</span></a><a href="papers/04_Engram_2601.07372.pdf#page=6" target="_blank"><b>第 6 页</b><span>第 3 节区分了固定总容量和允许额外增加记忆的两种问题。</span></a><a href="papers/04_Engram_2601.07372.pdf#page=7" target="_blank"><b>第 7 页</b><span>图 3 及式（7）给出了分配曲线和横轴的定义。</span></a><a href="papers/04_Engram_2601.07372.pdf#page=8" target="_blank"><b>第 8 页</b><span>第 3.1 节和第 3.2 节分别解释了左右两幅图的结果。</span></a><a href="papers/04_Engram_2601.07372.pdf#page=9" target="_blank"><b>第 9 页</b><span>表 1 便于比较总参数量相同和激活参数量相同的模型。</span></a></div></section><section class="chapter-part" id="p04-review"><h3>自测与推理</h3><p>一个假想模型的总参数量为 10B，每个 token 激活 1B。若按论文的预算定义取 ρ = 0.8，记忆表应分到多少参数？如果直接拿总参数量的 20% 来计算，会错在哪里？</p><details><summary>展开参考解答</summary><p>稀疏预算为 10B 减去 1B，即 9B。记忆表分到其中的 20%，也就是 1.8B。直接算出 2B 会把已经计入激活部分的参数也放进分配池。这个例子同时说明，引用论文中的比例时应当说明分母。</p></details></section><nav><a href="#intro">回到入门词表 ↑</a><a href="#p05">下一篇 · 好数据读几遍 →</a></nav></article><article id="p05"><div class="k">05　数据质量与重复采样</div><h2>当优质数据有限时，重复训练如何影响缩放规律？</h2><div class="meta">InfoLaw: Information Scaling Laws for Large Language Models with Quality-Weighted Mixture Data and Repetition<br/>Liu、Zhou 等 · ICML 2026　<a href="papers/05_InfoLaw_2605.02364.pdf" target="_blank">本地 PDF ↗</a>　<a href="https://arxiv.org/abs/2605.02364" target="_blank">arXiv ↗</a></div><nav aria-label="本篇目录" class="subnav"><a href="#p05-motive">研究动机</a><a href="#p05-result">论文结论</a><a href="#p05-method">研究方法</a><a href="#p05-figure">原图解读</a><a href="#p05-use">实际应用</a><a href="#p05-index">页码索引</a><a href="#p05-review">自测题</a></nav>
+<div class="paper-overview">
+<section class="chapter-part" id="p05-motive"><h3>研究动机</h3>
+<p>许多预训练研究用模型处理过的 token 总数衡量训练数据量。当绝大多数文本只出现一次时，训练量增加与模型接触更多新内容往往同时发生。随着训练规模扩大，研究者开始有意提高优质语料的采样权重。这时，即使数据池足够大，最受重视的那一部分文本也可能反复出现。</p>
+<p>例如，一个团队从大量网页中筛选出解释清楚、来源可靠的数学材料，希望提高模型的推理能力。如果这类材料只占原始语料的 5%，团队却希望它占训练过程的 50%，同一篇文章就可能反复出现。提高采样权重一方面使模型更经常接触优质材料，另一方面减少了接触新内容的机会。InfoLaw 关注这两种效应如何共同改变训练收益。</p>
+<small><a href="papers/05_InfoLaw_2605.02364.pdf#page=3" target="_blank">第 3.1、3.2 节 · PDF 第 3 页 ↗</a></small>
+</section>
+<section class="chapter-part" id="p05-result"><h3>论文结论</h3>
+<p>作者把文本质量、不同来源的采样比例以及重复次数纳入同一套预测方法。实验显示，在高质量语料被大量重复使用的条件下，只根据计算量拟合的传统幂律可能高估增加训练预算的收益。对论文考察的语料而言，较小模型或较短训练通常适合提高优质数据的权重。模型增大或训练持续更长时间后，扩大数据覆盖范围可能获得更低的验证损失。</p>
+<small><a href="papers/05_InfoLaw_2605.02364.pdf#page=2" target="_blank">图 1 · PDF 第 2 页 ↗</a>　<a href="papers/05_InfoLaw_2605.02364.pdf#page=7" target="_blank">表 2、第 6 节 · PDF 第 7 页 ↗</a></small>
+</section>
+</div>
+<section class="chapter-part" id="p05-method"><h3>先区分原始数据量、训练量和重复次数</h3>
+<p>研究者利用质量分类器给文本评分，并按排名把语料分成六组。分组之后，每一组都有两个容易混淆的比例。一个是它在原始数据池中所占的比例，另一个是训练时实际从这一组抽取的 token 所占的比例。前者取决于数据库存，后者由训练团队选择。作者将可以控制的分层采样方式称为 LayerMix。</p>
+<p>假设原始数据池包含 100 亿个 token，其中质量最高的一组占 5%，即 5 亿个 token。模型计划训练 100 亿个 token，若其中 80% 来自这一组，就需要从这组材料中累计读取 80 亿个 token。假设库存中的样本被均匀使用，模型平均要读每个样本 16 遍。若把这一组的权重降至 50%，平均重复次数就降为 10 遍。即使原始数据量恰好等于训练量，局部数据仍可能发生大量重复。</p>
+<p>论文第 4.1 节提供了一个与此相近的实测例子。研究者比较了两个 8.5 亿参数的训练实验。在高质量组平均重复约 16 遍和约 10 遍的两种设置下，训练早期的评测损失相近。随着训练继续，重复更频繁的方案改善得更慢，最终损失也更高。如果只根据早期结果选择数据配比，这种差异很难被识别出来。</p>
+</section>
+<section class="chapter-part" id="p05-section4"><h3>作者怎样把重复学习的收益写进公式</h3>
+<p>为了描述同一份文档被反复学习的过程，作者引入一个待估计的量 I，用它表示该文档在模型中可以贡献的总有效信息。模型读过 T 遍之后，研究者用下式近似已经获得的有效信息量。</p>
+<div class="eq">I(T) = I × [1 − exp(−λT)]</div>
+<p>λ 控制曲线接近上限的速度。为了理解函数形状，可以暂时令 λ 等于 ln 2。第一次学习得到总量的 50%，第二次之后累计得到 75%，第三次之后累计得到 87.5%。三个阶段新增的部分依次为 50%、25% 和 12.5%。这些数字来自为了方便计算而设定的参数。论文中的 λ 需要由实验数据估计，并允许随模型的计算规模改变。</p>
+<p>接下来，作者为六组文本分别估计信息密度。每一组包含的不同 token 数、该组的信息密度、训练长度相关的归一化项以及重复折算因子，共同决定这一组的有效贡献。把各组贡献汇总以后，作者再拟合有效信息量与验证损失之间的关系。这样的写法允许两次训练即使处理了相同数量的 token，也因为样本质量和重复程度不同而产生不同结果。</p>
+<p>这里的“信息量”有明确的操作含义。它是研究者为预测训练结果构造的中间变量，数值由损失数据反推。质量分类器的分组方式、所用模型和验证集都会影响它的估计。作者在第 5 页给出的拟合结果为 L = 3.7373 × info<sup>−0.0441</sup>，其中 info 表示经过上述折算的总有效信息量。若有效信息量增加一倍，按照这个公式，验证损失会乘以约 0.970，即相对降低约 3%。这里翻倍的是经过质量与重复程度折算的有效信息量。增加一倍训练 token 能否取得同样的收益，还取决于新增材料来自哪些分组、已经被使用了多少次。</p>
+</section>
+<section class="chapter-part" id="p05-figure"><h3>图 1 如何揭示在小规模实验中难以发现的预测偏差</h3>
+<figure class="paper-figure"><a href="figures/05_figure_1.png" target="_blank"><img alt="第 05 篇论文原图 · Figure 1，见 PDF 第 2 页" height="549" loading="lazy" src="figures/05_figure_1.png" width="1497"/></a><figcaption>第 05 篇论文原图 · Figure 1 · <a href="papers/05_InfoLaw_2605.02364.pdf#page=2" target="_blank">PDF 第 2 页与原图注</a> · 点击图可放大</figcaption></figure>
+<p>图 1 展示了两种数据配方下，验证损失随计算量变化的关系。蓝色观测点记录实际训练结果，红色和绿色曲线分别表示 InfoLaw 与传统方法的估计。实线与虚线区分了拟合范围和外推范围。研究者用 2.52 亿至 12 亿参数的模型确定曲线，再向更大规模预测。</p>
+<p>在左侧已有观测点的范围内，两种曲线在部分区间相当接近。随着横轴向右延伸，传统曲线在高算力处预测的损失越来越低，实测点却没有下降得那么快。由于纵轴表示损失，预测曲线低于真实值意味着研究者预期的训练收益过高。将重复信息纳入模型后，预测与较大模型的实测结果更接近。</p>
+</section>
+<section class="chapter-part" id="p05-section6"><h3>预测损失与选出最佳配比是两项不同的检验</h3>
+<p>论文第 6 节分别考察未见过的配方、更大的模型以及两种变化同时发生的情形。在作者汇总的未见数据点上，作者以百分数报告了验证损失的预测误差，平均绝对误差约为 0.15%，最大绝对误差约为 0.96%。然而，如果若干种候选方案的真实损失只相差很小的数值，平均预测误差很小仍可能伴随候选排序错误。</p>
+<p>作者为此另外考察了 12 亿参数模型上的 25 种留出配方，测得预测损失与实测损失的 Pearson 相关系数约为 0.76。他们还随机生成十万组候选采样参数，通过公式估计损失，挑出预测最佳的配方。在 25 亿参数模型上，这一配方与三种预设方案接受了实际训练比较，并获得了其中最低的验证损失。这项实验把验证从“能否预测数字”推进到了“依照预测进行选择能否改善结果”。</p>
+<p>表 2 还展示了模型推算的最优配比。固定 70 亿参数和 5000 亿个原始 token，若训练量从 3000 亿增至 1 万亿，第一组的建议采样权重从 54.8% 降至 39.5%，第三组从 0.4% 升至 21.4%。表中的参数来自搜索与推算，实测比较所覆盖的候选数要少得多。引用时应分别说明哪些配比已经训练验证，哪些仍属于模型给出的建议。</p>
+</section>
+<section class="chapter-part" id="p05-section7"><h3>如何区别模型规模发生变化和数据配方发生变化</h3>
+<p>研究者先固定模型尺寸范围，换用从未参加拟合的配方，检查信息密度函数能否描述新的采样组合。接下来，他们保持一部分已知配方，换用更大的模型，检验与模型规模有关的参数是否能够迁移。最后，新的配方与更大的模型同时出现，最接近团队真正部署新方案时会遇到的条件。</p>
+<p>若第一类检验通过、第二类检验失败，下一步应当优先检查控制模型规模的函数。若两类分别通过，组合起来却失败，便可能需要考虑规模和采样权重之间尚未被捕捉的相互作用。将一个总体误差拆解为这些实验，能帮助研究者判断怎样改进模型，也能让读者明白论文为什么要用图 3 的多个子图呈现结果。</p>
+</section>
+<section class="practice" id="p05-use"><h3>实际应用与延伸讨论</h3>
+<h4>怎样判断是否值得继续收集新数据</h4>
+<p>假设一个代码模型已经反复使用质量较高的开源教程。团队可以先统计每类文本的可用库存与预计训练用量，再设计两套具有相同训练 token 总量的方案。一套继续提高教程比例，另一套引入更多经过基本筛选的项目文档。实验应记录训练早期和后期的损失差异，并把较长的训练阶段保留给外推检验。</p>
+<p>如果后者在后期表现更好，团队就有依据评估获取新文档的成本。若最终目标是提高代码通过率，还应在未参与筛选的编程题上检验两种模型。质量分类器擅长识别的文本，未必正好覆盖模型尚未掌握的技能。第六篇将进一步讨论，研究者怎样利用自动评分程序提供的反馈，让模型学习调整解题策略。</p>
+</section>
+<section id="p05-index"><h3>原文阅读索引</h3><div class="refs">
+<a href="papers/05_InfoLaw_2605.02364.pdf#page=2" target="_blank"><b>第 2 页</b><span>图 1 展示了数据重复时两种预测方法在大规模区域的差异。</span></a>
+<a href="papers/05_InfoLaw_2605.02364.pdf#page=3" target="_blank"><b>第 3 页</b><span>第 3.1 节介绍了原始语料分组和训练采样权重的定义。</span></a>
+<a href="papers/05_InfoLaw_2605.02364.pdf#page=4" target="_blank"><b>第 4 页</b><span>表 1 和公式（1）至（2）说明了采样策略与重复收益模型。</span></a>
+<a href="papers/05_InfoLaw_2605.02364.pdf#page=5" target="_blank"><b>第 5 页</b><span>图 2 展示了质量密度与重复衰减系数的估计结果。</span></a>
+<a href="papers/05_InfoLaw_2605.02364.pdf#page=6" target="_blank"><b>第 6 页</b><span>图 3 分别检验了规模、数据配方和实际训练表现。</span></a>
+<a href="papers/05_InfoLaw_2605.02364.pdf#page=7" target="_blank"><b>第 7 页</b><span>表 2 列出预测的采样权重，第 6 节报告独立外推实验的误差。</span></a>
+<a href="papers/05_InfoLaw_2605.02364.pdf#page=8" target="_blank"><b>第 8 页</b><span>作者在图 4 附近讨论了更长训练条件下的迁移与配比搜索结果。</span></a>
+</div></section>
+<section class="chapter-part" id="p05-review"><h3>自测与推理</h3>
+<p>假设第一组优质材料保持 5 亿个 token，训练总量从 100 亿增加到 200 亿，但团队同时把采样权重从 80% 降至 50%。这组材料的平均重复次数会减少吗？</p>
+<details><summary>展开参考解答</summary>
+<p>原方案从第一组抽取 80 亿个 token，平均重复 16 遍。新方案累计抽取 100 亿个 token，平均重复 20 遍。虽然采样比例下降，实际使用量却增加了。比较不同规模的配比时，要同时计算训练总量和每组库存，单看采样百分比无法判断重复程度。</p>
+</details>
+</section>
+<nav><a href="#intro">回到入门词表 ↑</a><a href="#p06">下一篇 · DeepSeek-R1 与推理能力 →</a></nav></article><article id="p06"><div class="k">06　DeepSeek-R1 与推理计算</div><h2>模型学会回头检查以后，怎样判断更多计算能否提高正确率？</h2><div class="meta">DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning<br/>DeepSeek-AI · 2025 · arXiv 扩展版　<a href="papers/06_DeepSeek_R1_2501.12948.pdf" target="_blank">本地 PDF ↗</a>　<a href="https://arxiv.org/abs/2501.12948" target="_blank">arXiv ↗</a></div><nav aria-label="本篇目录" class="subnav"><a href="#p06-motive">研究动机</a><a href="#p06-result">论文结论</a><a href="#p06-method">研究方法</a><a href="#p06-figure">原图解读</a><a href="#p06-use">实际应用</a><a href="#p06-index">页码索引</a><a href="#p06-review">自测题</a></nav><div class="paper-overview"><section class="chapter-part" id="p06-motive"><h3>研究动机</h3><p>假设一个模型在数学题上答错了。你可以把这道题和标准解答加入训练集，让模型再学一遍。你也可以让模型自己生成几种解法，只告诉它最后算得对不对。如果第二种训练方式持续足够久，模型能否学会检查计算过程、放弃走不通的思路，并在另一道从未见过的题目上主动使用这些策略？</p><p>前五篇主要讨论预训练阶段。研究者选择数据和架构，希望模型能更准确地预测下一个 token。现在我们关心的是一道题的最终答案。正确解法可能有很多种，研究者往往很容易写出一个检查答案的程序，却很难逐行规定模型应该采用怎样的推理过程。DeepSeek 团队利用这个差别，研究了可以自动验证结果的任务怎样为强化学习提供反馈。</p></section><section class="chapter-part" id="p06-result"><h3>论文结论</h3><p>在本地收录的扩展版论文中，DeepSeek-R1-Zero 在 AIME 2024 数学竞赛题上的平均 Pass@1 从 15.6% 提高到 77.9%。随着强化学习推进，模型在训练集上生成的回答也逐渐变长。研究者观察到部分回答开始重新检查早先的推导。最终发布的 DeepSeek-R1 还使用了示范数据、监督微调和多阶段强化学习，需要把两个模型的结果分开引用。</p><p>这些结果表明，固定预训练起点以后，改变后续训练方式仍能显著改善特定任务的表现。论文还记录了模型在不同难度题目上的思考长度。要进一步预测“给定一道题，把允许的思考 token 数翻倍，能提高多少正确率”，仍需要独立控制推理预算的实验。</p></section></div><section class="chapter-part" id="p06-method"><h3>模型怎样从一组答案中学习</h3><p>DeepSeek-R1-Zero 从已经完成预训练的 DeepSeek-V3-Base 出发。它在进入这轮强化学习之前没有先接受专门的监督微调。这个实验条件很重要。基础模型已经通过预训练接触过语言、代码和数学表达式，实验考察的是怎样利用反馈改变它生成解答的策略。直接把结果推广到随机初始化的网络上，会超出实验提供的证据。</p><p>可以把策略理解为模型在读到题目和已经写出的文字之后，为下一个 token 分配概率的规则。每次从这些概率中抽样，模型都有可能选出不同的后续内容。研究者让同一个模型针对同一道题生成一组回答，再用预先定义的规则给回答评分。例如，数学题可以核对最终数值，编程题可以运行测试用例。格式奖励还会检查回答是否符合规定的结构。</p><p>论文使用的 GRPO 可以译为组相对策略优化。先看一个只保留正确性奖励的教学例子。模型为一道题生成四份解答，只有第三份正确，奖励依次为 0、0、1、0。组内平均奖励是 0.25。先减去平均值，第三份解答得到 0.75，另外三份各得到 −0.25。这个差值表示一份解答相对同组其他解答的表现。</p><div class="eq">相对优势 ≈（该回答的奖励 − 组内平均奖励）÷ 组内奖励的标准差</div><p>除以标准差可以调整数值的尺度。实际训练还会限制新旧策略之间变化的幅度。初读时只要抓住其中的比较关系，理解为什么表现较好的回答更可能影响后续生成即可。如果一组回答得分完全相同，组内比较本身就无法告诉模型哪一种做法更有优势。这也解释了为什么任务难度和采样多样性会影响反馈的价值。</p></section><section class="chapter-part" id="p06-figure"><h3>图 1 中的两条准确率曲线分别代表什么</h3><figure class="paper-figure"><a href="figures/06_DeepSeek_figure_1.png" target="_blank"><img alt="DeepSeek-R1 · Figure 1" height="634" loading="lazy" src="figures/06_DeepSeek_figure_1.png" width="1628"/></a><figcaption>DeepSeek-R1 · Figure 1 · <a href="papers/06_DeepSeek_R1_2501.12948.pdf#page=4" target="_blank">PDF 第 4 页与原图注</a> · 点击图可放大</figcaption></figure><p>左图横轴表示策略更新的次数。蓝线衡量随机生成一次回答时答对的平均概率，也就是 Pass@1。为了降低一次抽样带来的偶然性，评测者可以为每道题采样多次，再用其中正确回答所占的比例估计单次成功率。因此，看到作者进行了多次采样，并不意味着报告的指标允许模型把所有答案都交上去。</p><p>红线表示 Cons@16。模型给同一道题生成 16 份回答，评测者提取各自的最终答案，将出现次数最多的答案作为提交结果。假设正确答案出现了 6 次，两个不同的错误答案各出现了 5 次，投票就能答对。若某个错误答案独占 10 次，即便其余 6 次全对，投票也会失败。两种情况中单次答对的估计值相同，投票的效果却完全不同。</p><p>再看右图。它记录的是训练集上每份回答的平均长度。左图评测的是 AIME 题目，两幅图用同一条训练时间轴展示了不同数据上的现象。随着策略不断更新，模型的作答方式和正确率一起发生了变化。研究者没有在每一步把同一个模型随机分到长、短两种预算，所以单靠这两条趋势无法确定回答长度的独立作用。</p></section><section class="chapter-part" id="p06-section5"><h3>怎样理解论文中的反思行为</h3><p>第 5 页表 2 展示了一道带根号的方程题。模型沿着一条推导路径写了一段时间，接着停下来重新考察原方程。读者可以想想自己为什么会在这类题上回头检查。方程两边平方可能引入额外的根，因此，即使后面的代数运算都正确，也需要检查候选根能否满足原来的条件。</p><p>这个片段让人看到了模型生成内容中可能出现的回溯行为。要衡量这种行为有多大帮助，可以进一步记录模型最初给出的答案、检查后给出的答案，以及答案是否发生了由错到对或由对到错的变化。第 39 页图 9 统计了反思相关词语出现的频率。词频能够反映表达方式的变化，真正纠正了多少错误则需要另一项统计。</p></section><section class="chapter-part" id="p06-section6"><h3>为什么还需要区分 R1-Zero 与 R1</h3><p>第 6 页图 2 把两条训练过程画在了一起。R1-Zero 便于观察直接强化学习可以产生哪些行为。为了让实际使用中的回答更易阅读，也让模型能够处理一般问答和写作请求，团队在 R1 的流程中加入了少量较长的推理示范，随后开展强化学习，筛选生成结果，再结合其他类型的数据进行监督微调和进一步的强化学习。</p><p>这种安排提醒我们如何引用实验。若要讨论没有专门监督微调时能否观察到回溯，应当引用 R1-Zero 的结果。若要评价完整系统在数学、编程和通用任务上的表现，则应查阅 R1 的分阶段结果。把最终模型的全部收益都归因于某一个训练步骤，需要额外的对照证据。</p></section><section class="chapter-part" id="p06-section7"><h3>图 18 展示了推理计算量怎样随问题难度变化</h3><figure class="paper-figure"><a href="figures/06_DeepSeek_figure_18.png" target="_blank"><img alt="DeepSeek-R1 · Figure 18" height="994" loading="lazy" src="figures/06_DeepSeek_figure_18.png" width="1596"/></a><figcaption>DeepSeek-R1 · Figure 18 · <a href="papers/06_DeepSeek_R1_2501.12948.pdf#page=59" target="_blank">PDF 第 59 页与原图注</a> · 点击图可放大</figcaption></figure><p>这张图的研究对象已经换成 DeepSeek-R1。作者根据单次答对的概率衡量问题难度，再统计得到正确答案时所用的思考 token 数。蓝线表示经过平滑处理的平均趋势，灰色区域表示标准差。较容易的题目平均使用不到 7000 个思考 token，最难的一组超过 18000 个。曲线中间有明显起伏，难度相近的题目也可能需要不同长度的解答。</p><p>读图时尤其要注意“得到正确答案时”这个条件。假设一道题有十次尝试，九次耗尽预算仍然答错，只有一次较快答对。如果只分析成功的解答，就会漏掉九次失败的成本。要估算服务一批用户要准备多少算力，需要统计全部请求的开销，并单独报告超时和失败的比例。</p><p>第 60 页还给出了很有启发性的对照。在 AIME 2024 上，R1 的 Pass@1 为 79.8%，Pass@64 为 90.0%。后一个指标问的是 64 次尝试里是否至少有一次正确。如果程序无法识别哪一份正确，用户就未必能获得这 90.0% 的成功率。第九篇会系统讨论尝试次数怎样改变我们测得的能力。</p></section><section class="practice" id="p06-use"><h3>实际应用与延伸讨论</h3><p>可以用一道程序设计作业来设计自己的 test-time scaling 实验。保持模型权重、提示模板和题集不变，为每道题安排总计 8192 个生成 token。方案甲允许模型一次写完并检查程序，方案乙允许模型独立生成四次，每次最多使用 2048 个 token。两种方案都只能提交一份程序。</p><p>先规定方案乙怎样选答案。例如，允许它运行公开样例，若有多份程序都通过，就按照预先规定的顺序提交。最终统一使用隐藏测试评分，并把运行样例的额外时间计入成本。对每道题记录实际 token 数、延迟和提交结果。固定上限有利于控制预算，记录真实消耗则有助于判断两组是否真的花了相近的成本。</p><p>如果把总预算依次改为 2048、4096、8192 和 16384，就可以分别画出两条成功率曲线。先用前三档估计趋势，再检验最高一档。这样的实验才开始回答哪种任务值得让模型多想一会儿、哪种任务适合多试几次。第七篇会从另一个方向补充成本分析，讨论是否值得在部署前多花一些训练算力，换取每次请求更低的开销。</p></section><section class="chapter-part" id="p06-index"><h3>原文阅读索引</h3><div class="refs"><a href="papers/06_DeepSeek_R1_2501.12948.pdf#page=2" target="_blank"><b>第 2 页</b><span>第 2.1 节介绍了 GRPO 的组内比较方法。</span></a><a href="papers/06_DeepSeek_R1_2501.12948.pdf#page=3" target="_blank"><b>第 3 页</b><span>第 2.2 节解释了正确性奖励与格式奖励的区别。</span></a><a href="papers/06_DeepSeek_R1_2501.12948.pdf#page=4" target="_blank"><b>第 4 页</b><span>图 1 对照了 AIME 成绩和训练集回答长度随更新步数的变化。</span></a><a href="papers/06_DeepSeek_R1_2501.12948.pdf#page=5" target="_blank"><b>第 5 页</b><span>表 2 展示了模型重新审视推导过程的实例。</span></a><a href="papers/06_DeepSeek_R1_2501.12948.pdf#page=6" target="_blank"><b>第 6 页</b><span>图 2 对比了 R1-Zero 和 R1 的训练流程。</span></a><a href="papers/06_DeepSeek_R1_2501.12948.pdf#page=9" target="_blank"><b>第 9 页</b><span>表 3 报告了不同训练阶段的模型表现。</span></a><a href="papers/06_DeepSeek_R1_2501.12948.pdf#page=39" target="_blank"><b>第 39 页</b><span>图 9 统计了反思相关词语的使用频率。</span></a><a href="papers/06_DeepSeek_R1_2501.12948.pdf#page=40" target="_blank"><b>第 40 页</b><span>评测设置说明了如何通过多次抽样估计 Pass@1。</span></a><a href="papers/06_DeepSeek_R1_2501.12948.pdf#page=59" target="_blank"><b>第 59 页</b><span>图 18 展示了成功解答的思考长度与难度之间的关系。</span></a><a href="papers/06_DeepSeek_R1_2501.12948.pdf#page=60" target="_blank"><b>第 60 页</b><span>作者比较了单次作答、多次尝试和投票选择的效果。</span></a></div></section><section class="chapter-part" id="p06-review"><h3>自测与推理</h3><p>同一模型为某道题生成了 16 份解答，正确答案出现 5 次，同一个错误答案出现 7 次，其余 4 次分别给出了不同的错误答案。如何分别评价单次作答、投票和至少答对一次的结果？</p><details><summary>展开参考解答</summary><p>单次作答成功率的样本估计为 5/16，约为 31.25%。投票会选出出现 7 次的错误答案，因此该题得零分。若只要求 16 份中至少一份正确，该题就能得分。要报告整套题的表现，还需要在各道题上重复同样的统计，再求平均值。</p></details></section><nav><a href="#intro">回到入门词表 ↑</a><a href="#p07">下一篇 · 小模型多读书 →</a></nav></article><article id="p07"><div class="k">07　过训练与部署成本</div><h2>为什么较小的语言模型值得接受更长时间的训练？</h2><div class="meta">Language Models Scale Reliably with Over-Training and on Downstream Tasks<br/>Gadre 等 · ICLR 2025　<a href="papers/07_Overtraining_and_Downstream_2403.08540.pdf" target="_blank">本地 PDF ↗</a>　<a href="https://arxiv.org/abs/2403.08540" target="_blank">arXiv ↗</a></div><nav aria-label="本篇目录" class="subnav"><a href="#p07-motive">研究动机</a><a href="#p07-result">论文结论</a><a href="#p07-method">研究方法</a><a href="#p07-figure">原图解读</a><a href="#p07-use">实际应用</a><a href="#p07-index">页码索引</a><a href="#p07-review">自测题</a></nav>
+<div class="paper-overview">
+<section class="chapter-part" id="p07-motive"><h3>研究动机</h3>
+<p>Chinchilla 将预训练过程中的计算效率作为优化目标。一个实际部署的语言模型却要经历两个持续时间相差很大的阶段。开发团队通常只需完成一次主要预训练，随后模型可能需要为大量用户反复生成答案。一个参数量较小的模型能够降低每次推理的资源需求。如果这类模型经过更充分的训练后可以接近较大模型的表现，那么增加预训练投入就可能降低整个使用周期的成本。</p>
+<p>这项选择给预测带来了新的困难。许多已有实验集中在接近训练算力最优的区域。若开发者固定模型大小，让模型处理远多于常规配比的 token，原有的拟合关系能否延伸到这个区域？即使研究者能够预测验证损失，他们能否进一步预测用户更关心的下游任务表现？Gadre 等人围绕这两个连续的问题建立了实验体系。</p>
+<small><a href="papers/07_Overtraining_and_Downstream_2403.08540.pdf#page=3" target="_blank">第 2 节 · PDF 第 3 页 ↗</a></small>
+</section>
+<section class="chapter-part" id="p07-result"><h3>论文结论</h3>
+<p>作者在 104 个模型组成的实验体系中研究了模型规模与训练长度的共同变化。实验表明，适当调整变量以后，研究者可以利用较小规模的训练记录，预测明显超出常规训练配比的模型所能达到的验证损失。进一步将损失映射到多个任务的平均错误率，也能取得较好的预测效果。各个任务之间的差异仍然很大，具体应用需要单独检验关键任务的可靠性。</p>
+<small><a href="papers/07_Overtraining_and_Downstream_2403.08540.pdf#page=2" target="_blank">图 1 · PDF 第 2 页 ↗</a>　<a href="papers/07_Overtraining_and_Downstream_2403.08540.pdf#page=10" target="_blank">表 2 · PDF 第 10 页 ↗</a></small>
+</section>
+</div>
+<section class="chapter-part" id="p07-method"><h3>理解 over-training 需要先确定比较基准</h3>
+<p>作者将训练中的 token 总数 D 除以模型参数量 N，定义 token multiplier，即每个参数对应的训练 token 数 M。若某个数据分布下计算最优的参考配比为 M★，则 M 大于 M★ 的方案属于论文讨论的 over-training。在相同训练计算量下，这类方案选择较少的参数，并为每个参数提供更多训练机会。</p>
+<div class="eq">M = D/N，C ≈ 6ND，因此 N ≈ √[C/(6M)]，D ≈ √[CM/6]</div>
+<p>从这两个式子可以看出，若计算预算固定而 M 扩大到原来的四倍，参数量将变成原来的一半，训练 token 数则增加到两倍。较小模型的部署成本可能因此降低。若参数量保持不变而 M 扩大到四倍，训练计算量也将大致扩大到四倍。这两个实验改变的约束不同，讨论 over-training 时首先要说明哪些量保持不变。</p>
+<p>另外两个含义相近的术语也需要区分。重复训练讨论同一份样本是否多次出现，过拟合（overfitting）讨论模型在训练集上继续改善时，对未见数据的泛化表现是否恶化。一个模型完全可以连续阅读大量新的文本，令 M 高于计算最优配比，同时使验证损失继续下降。此时它符合本文对 over-training 的定义，也完全可能没有表现出过拟合。</p>
+</section>
+<section class="chapter-part" id="p07-section4"><h3>重新选择变量以后，原来的损失公式发生了什么变化</h3>
+<p>第一篇以 N 和 D 为自变量，描述模型容量与数据量如何影响损失。Gadre 等人希望直接考察不同计算预算和不同训练配比，因而用 C 与 M 重新表示这个函数。为了看清主要关系，可以先按照论文第 2.2 节的简化推导，假设控制容量与数据收益的两个指数相等。记原指数的一半为 η，得到下式。</p>
+<div class="eq">L(C,M) = E + (aM<sup>η</sup> + bM<sup>−η</sup>) · C<sup>−η</sup></div>
+<p>理解这个式子时，可以先固定 M。括号中的部分随即成为常数。扣除无法进一步降低的损失项 E 后，剩余损失随计算量按照相同的指数下降。再换一个 M，括号中的系数会发生变化。在双对数坐标中，这意味着不同训练配比对应的曲线应当近似平行，差异主要反映在曲线所处的高度上。第 4 页图 2 就在检验这一预测。</p>
+<p>这个改写的价值在于，它对未见实验提出了具体预期。假如延长训练普遍使曲线斜率发生剧烈变化，研究者就不能只靠调整一个系数把已有结果迁移到新的训练长度。论文先观察曲线的形状，再检验公式能否预测更远的点，使建模假设和可观察的实验现象有了直接联系。</p>
+</section>
+<section class="chapter-part" id="p07-figure"><h3>图 1 左右两幅图各自检验了哪一段预测关系</h3>
+<figure class="paper-figure"><a href="figures/07_figure_1.png" target="_blank"><img alt="第 07 篇论文原图 · Figure 1，见 PDF 第 2 页" height="609" loading="lazy" src="figures/07_figure_1.png" width="1461"/></a><figcaption>第 07 篇论文原图 · Figure 1 · <a href="papers/07_Overtraining_and_Downstream_2403.08540.pdf#page=2" target="_blank">PDF 第 2 页与原图注</a> · 点击图可放大</figcaption></figure>
+<p>左图横轴是计算量，纵轴是扣除常数项后的可降低损失，图中同时标出了模型尺寸和不同的 M。论文特别考察了两个目标。一个是 69 亿参数、训练 1380 亿个 token 的模型，M 等于 20。另一个是 14 亿参数、训练 9000 亿个 token 的模型，依据四舍五入后的参数量估计，M 约为 643。以 20 为参照，后者的 token 与参数之比约为基准的 32 倍。</p>
+<p>图注有一处值得核对的记号。第 2 页图 1 图注写出了 M = N/D，而同一幅图横轴明确写着 D = MN，第 4 页正文也定义 M = D/N。把 1380 亿除以 69 亿便得到图中标出的 20，因此本篇采用正文定义。遇到符号冲突时，用一个已知实验的量级进行验算，往往比单独记忆字母更可靠。</p>
+<p>右图将验证损失放到横轴，将 17 项评测的平均首选答案错误率放到纵轴。研究者观察到，随着语言建模损失下降，平均错误率也呈现较为平滑的变化。论文用一个指数函数描述这种关系。若把损失 L 转化为困惑度 PP = exp(L)，同一关系便可以写成含有 PP 负幂的函数。这样，研究者能够先预测语言模型的损失，再将它转换为多任务的平均表现。</p>
+</section>
+<section class="chapter-part" id="p07-section6"><h3>为何预测平均成绩和预测某一门成绩的难度不同</h3>
+<p>论文在报告外推跨度时给出了两个量级。预测验证损失所用的小规模实验计算量约为目标训练的三百分之一。预测平均下游表现所用的实验则需要约为目标训练二十分之一的算力。右图中的映射需要一些已经能够在任务上表现出明显进步的模型，这会提高取得有效观测的成本。</p>
+<p>第 10 页表 2 提供了更直接的对照。在使用 RedPajama 训练的 69 亿参数模型上，作者对 17 项平均错误率的相对预测误差为 0.05%。同一行中，HellaSwag 单项错误率的相对预测误差达到 25.73%。后一个百分比表示预测误差相对于真实错误率的大小。它与准确率相差多少个百分点属于两种口径。</p>
+<p>一个简单的例子可以说明平均值为什么会更加稳定。假设两项任务的真实错误率为 20% 和 40%，预测值为 25% 和 35%。两项任务各自都偏离了五个百分点，平均值却恰好等于真实的 30%。不同方向的偏差可能相互抵消。除此之外，各个任务的题目数量、难度分布和评分方式也会影响波动。表 2 提醒我们，平均值预测得很准，仍然不足以说明某一项业务能力已经达到要求。</p>
+</section>
+<section class="chapter-part" id="p07-section7"><h3>能否把一种语料上的规律直接用于另一种语料</h3>
+<p>图 3 将多种训练分布下的模型放到同一组坐标中，考察 C4 验证损失与下游平均错误率之间的关系。即使两个模型在同一套验证文本上得到相近的平均损失，它们在训练时接触到的领域组成仍可能不同。代码材料占比较高的模型和一般网页占比较高的模型，可能将相近的语言建模能力分配到不同任务上。</p>
+<p>因此，复用损失到下游成绩的映射时，需要特别检查目标模型与拟合样本所使用的训练分布。若研究者刚刚更换了数据来源，可以先在多个中小规模上重新测量配对的损失和任务成绩。第八篇的语料替换实验提供了一个更直接的验证途径。</p>
+</section>
+<section class="practice" id="p07-use"><h3>实际应用与延伸讨论</h3>
+<h4>怎样计算选择小模型需要多少次调用才能收回成本</h4>
+<p>设某个小模型需要额外投入 6 万元的训练成本，但在相同平均请求长度、相同服务质量要求下，每次调用能够节省 0.003 元。那么累计调用约 2000 万次后，推理费用的节省就能抵消这笔额外训练投入。这个数字来自教学假设，实际决策还会受到显存、并发、输出长度、硬件利用率和模型使用周期的影响。</p>
+<p>团队可以先根据部署设备筛选可行的参数规模，再估计不同训练长度能够达到的损失，并用最重视的几项任务验证质量。只有在质量门槛得到满足后，计算成本平衡点才有意义。若模型需要更频繁地重试才能给出合格答案，也要将这些额外调用计入每次成功完成任务的成本。</p>
+</section>
+<section id="p07-index"><h3>原文阅读索引</h3><div class="refs">
+<a href="papers/07_Overtraining_and_Downstream_2403.08540.pdf#page=2" target="_blank"><b>第 2 页</b><span>图 1 将损失外推与平均错误率预测连接起来。</span></a>
+<a href="papers/07_Overtraining_and_Downstream_2403.08540.pdf#page=4" target="_blank"><b>第 4 页</b><span>正文给出了 M 的定义，图 2 展示了采用不同训练配比时的曲线。</span></a>
+<a href="papers/07_Overtraining_and_Downstream_2403.08540.pdf#page=5" target="_blank"><b>第 5 页</b><span>图 3 比较了不同训练语料上的表现，公式（4）将模型规模和训练量改写为计算预算与配比。</span></a>
+<a href="papers/07_Overtraining_and_Downstream_2403.08540.pdf#page=6" target="_blank"><b>第 6 页</b><span>公式（5）和（6）说明了平均错误率、损失与困惑度之间的对应关系。</span></a>
+<a href="papers/07_Overtraining_and_Downstream_2403.08540.pdf#page=8" target="_blank"><b>第 8 页</b><span>表 1 列出了用于拟合的模型和训练配置。</span></a>
+<a href="papers/07_Overtraining_and_Downstream_2403.08540.pdf#page=10" target="_blank"><b>第 10 页</b><span>表 2 展示了单项预测误差与综合预测误差之间的差异。</span></a>
+<a href="papers/07_Overtraining_and_Downstream_2403.08540.pdf#page=12" target="_blank"><b>第 12 页</b><span>第 6 节说明了实验的局限和需要进一步验证的条件。</span></a>
+</div></section>
+<section class="chapter-part" id="p07-review"><h3>自测与推理</h3>
+<p>如果一个 10 亿参数的模型读了 800 亿个互不重复的 token，另一个 40 亿参数的模型也读了 800 亿个 token，以 20 为参考配比，应该怎样比较它们？</p>
+<details><summary>展开参考解答</summary>
+<p>两个模型的 M 分别为 80 和 20。前者属于本文定义的过训练配置，后者接近参考配比。由于训练 token 数相同，后者的训练计算量近似为前者的四倍。这两个配置可以用来比较相同训练数据下的模型规模效应。若要评价计算最优性，还需要增加训练计算量相同的对照。</p>
+</details>
+</section>
+<nav><a href="#intro">回到入门词表 ↑</a><a href="#p08">下一篇 · 直接预测成绩 →</a></nav></article><article id="p08"><div class="k">08　任务准确率的直接预测</div><h2>能否直接利用训练计算量预测下游任务的准确率？</h2><div class="meta">Revisiting the Scaling Properties of Downstream Metrics in Large Language Model Training<br/>Krajewski 等 · ICLR 2026　<a href="papers/08_Downstream_Metrics_2512.08894.pdf" target="_blank">本地 PDF ↗</a>　<a href="https://arxiv.org/abs/2512.08894" target="_blank">arXiv ↗</a></div><nav aria-label="本篇目录" class="subnav"><a href="#p08-motive">研究动机</a><a href="#p08-result">论文结论</a><a href="#p08-method">研究方法</a><a href="#p08-figure">原图解读</a><a href="#p08-use">实际应用</a><a href="#p08-index">页码索引</a><a href="#p08-review">自测题</a></nav>
+<div class="paper-overview">
+<section class="chapter-part" id="p08-motive"><h3>研究动机</h3>
+<p>预训练损失提供了一个连续而密集的信号。即使模型最后选出的答案没有变化，只要它给正确答案分配的概率有所增加，损失就可能下降。下游准确率采用的评分方式往往更严格。模型把正确选项的概率从 10% 提高到 40%，如果另一个选项仍然占 45%，这道题依旧得零分。这样的差异使许多研究者倾向于先预测语言建模损失，再估计任务成绩。</p>
+<p>Krajewski 等人提出，如果研究者能够控制训练数据、模型结构和 token 与参数的比例，直接描述计算量与任务准确率的关系可能同样有效。这个问题对实际项目尤其重要。若开发团队最关心的是某一项数学评测能否达到验收标准，就需要了解单项任务的预测误差，以及这种预测在哪些规模下才开始可靠。</p>
+<small><a href="papers/08_Downstream_Metrics_2512.08894.pdf#page=3" target="_blank">第 2 节 · PDF 第 3 页 ↗</a></small>
+</section>
+<section class="chapter-part" id="p08-result"><h3>论文结论</h3>
+<p>作者在多种下游任务上发现，在训练条件相对稳定时，一个简单的双参数函数就能够描述准确率随预训练计算量变化的主要趋势。使用小规模实验预测更大模型时，直接方法在文中的比较中取得了低于两种经损失中转方法的平均绝对误差。预测质量同时取决于任务类别、训练数据分布和已有实验是否覆盖了模型开始取得有效进步的区间。</p>
+<small><a href="papers/08_Downstream_Metrics_2512.08894.pdf#page=7" target="_blank">表 3、第 4.1 节 · PDF 第 7 页 ↗</a>　<a href="papers/08_Downstream_Metrics_2512.08894.pdf#page=9" target="_blank">表 4 · PDF 第 9 页 ↗</a>　<a href="papers/08_Downstream_Metrics_2512.08894.pdf#page=10" target="_blank">图 6 · PDF 第 10 页 ↗</a></small>
+</section>
+</div>
+<section class="chapter-part" id="p08-method"><h3>为什么任务准确率有时显得突然上升</h3>
+<p>假设一套试题包含 100 道难度不同的四选一题。一个很小的模型对大部分题目没有稳定判断，最终得分可能接近随机作答的 25%。随着训练继续，模型首先能稳定解决一部分较容易的题目，随后可能在相当集中的计算量区间内掌握一批相似题目，最后只剩少数困难样本。平均准确率的增长速度就可能经历缓慢、加快、再次放缓的过程。</p>
+<p>这个解释说明，连续变化的预测概率与表现出转折的准确率可以同时出现。它也有助于理解论文为什么选择在原始准确率之外进行变量变换。研究者需要一个函数，既能描述小预算下接近随机水平的表现，又能容纳较大预算下趋于饱和的现象。</p>
+</section>
+<section class="chapter-part" id="p08-section4"><h3>作者如何建立直接预测模型</h3>
+<p>实验使用同一类仅含解码器的 Transformer，训练材料中约 75% 来自 DCLM，15% 来自经过处理的代码语料 Stack v2，10% 来自 OpenMathReasoning。研究者在固定训练 token 数与参数量之比的条件下比较不同计算预算，再考察这个比例发生变化时曲线如何改变。固定这些因素，可以使最初的单变量关系具有较清楚的含义。</p>
+<p>论文第 3.2 节先引入允许斜率出现转折的 Broken Neural Scaling Law（BNSL），再考察能否用参数更少的形式得到相近预测。前面例子中的 25% 来自四选一题的选项数量。实际拟合时，作者选取了 10 个训练计算量低于 10¹⁷ FLOPs 的小模型，用它们在相应任务上的平均成绩估计随机作答基线 Q₀（第 5 页式（3）后）。作者先将原始准确率 Q 转换为超出基线的相对进度，再对转换后的准确率建立幂律模型。</p>
+<div class="eq">Q′ = (Q − Q₀)/(1 − Q₀)，−log Q′ = A/C<sup>α</sup></div>
+<p>假设随机基线为 0.25，实际准确率为 0.55，那么 Q′ = 0.30/0.75 = 0.40。这说明模型已经覆盖了从随机水平到满分之间 40% 的可提升区间。将右式写成 Q′ = exp(−A/C<sup>α</sup>)，可以看到，当计算量持续增大时，指数内部逐渐接近零，预测值便逐渐接近 1。这个函数允许中间阶段较快上升，又具有明确的上界。</p>
+<p>模型接近随机作答时，归一化得分可能很小，甚至因抽样波动而低于零，对数变换就会遇到困难。论文第 4.1 节在拟合简单幂律时，只使用高于随机表现至少五个百分点的观测。这个选择有利于降低噪声，也限定了结论的适用范围。如果现有的小模型都接近随机水平，研究者可能尚未收集到建立这条规律所需的数据。</p>
+</section>
+<section class="chapter-part" id="p08-figure"><h3>图 5 和图 6 分别检验了预测方法与训练语料的影响</h3>
+<figure class="paper-figure"><a href="figures/08_figure_5.png" target="_blank"><img alt="第 08 篇论文原图 · Figure 5，见 PDF 第 10 页" height="411" loading="lazy" src="figures/08_figure_5.png" width="1476"/></a><figcaption>第 08 篇论文原图 · Figure 5 · <a href="papers/08_Downstream_Metrics_2512.08894.pdf#page=10" target="_blank">PDF 第 10 页与原图注</a> · 点击图可放大</figcaption></figure>
+<figure class="paper-figure"><a href="figures/08_figure_6.png" target="_blank"><img alt="第 08 篇论文原图 · Figure 6，见 PDF 第 10 页" height="411" loading="lazy" src="figures/08_figure_6.png" width="1464"/></a><figcaption>第 08 篇论文原图 · Figure 6 · <a href="papers/08_Downstream_Metrics_2512.08894.pdf#page=10" target="_blank">PDF 第 10 页与原图注</a> · 点击图可放大</figcaption></figure>
+<p>图 5 的四个子图比较了同一任务上的四种预测策略。前两种将计算预算直接映射为任务表现，后两种先预测负对数似然损失，再通过线性函数或 logistic 函数将损失映射为准确率。图中的拟合点用于确定系数，外推点则保留到最后，用来测量预测误差。阅读时应重点观察曲线进入外推区间后是否仍接近真实观测。</p>
+<p>图 6 对应另一项实验。作者将训练材料换成 C4，固定每个参数约 20 个 token，并设置 44 档训练预算。图中展示了 ARC-E、ARC-C 和 SciQ 等仍能观察到规律的任务。正文第 5.1 节同时指出，代码与数学任务的表现已经接近随机水平。只看图中展示的成功案例，容易忽略哪些任务已经失去了可用于外推的学习信号。</p>
+</section>
+<section class="chapter-part" id="p08-section6"><h3>为什么拟合优度更高的方法可能预测得更差</h3>
+<p>表 4 同时报告了拟合阶段与预测阶段的指标。简单直接法的平均 R² 约为 0.986，允许转折的 BNSL 约为 0.993。换成衡量留出预测质量的平均绝对误差（mean absolute error，MAE）后，简单直接法约为 0.015，BNSL 约为 0.020。表达能力更强的函数能够更好地贴合已有数据，也可能对局部波动更加敏感。</p>
+<p>同一张表中，两种两步模型的平均绝对误差分别为 0.044 和 0.047。可以用一个假设情形理解误差如何传递。假如对损失的估计产生了一个很小的偏差，而从损失到准确率的映射恰好处于变化最快的区间，那么第二步就会放大第一步的偏差。此外，映射函数本身也有估计误差。论文的比较为直接法提供了经验支持，其他中间指标或不同的建模方法仍需要各自检验。</p>
+</section>
+<section class="chapter-part" id="p08-section7"><h3>怎样把论文中的误差转换成一次具体判断</h3>
+<p>第 7 页的表 3 比较了简单幂律和 BNSL 的外推能力。作者使用较小的预算范围拟合，目标模型的最大训练计算量约为拟合上限的 6.7 倍。简单幂律在各任务上的平均绝对误差为 2.03 个百分点，其中 SciQ 约为 0.51 个百分点，GSM8K 约为 5.59 个百分点。这里的数字来自表 3 的实验汇总，引用时应保留对应表号，避免与表 4 的方法对照混在一起。</p>
+<p>假设某个数学项目的验收线是 45%，拟合结果预测模型能达到 46%。即使采用相似任务上的平均绝对误差来判断，预测值超出目标的幅度仍然很小。更重要的是，MAE 只表示历史误差绝对值的平均数。要判断低于 45% 的可能性，还需要知道误差的方向、分布，以及历史验证结果与这次预测条件是否相近。</p>
+</section>
+<section class="chapter-part" id="p08-section8"><h3>预测下游表现时，为什么要说明模型经历了哪些训练</h3>
+<p>第六篇的 R1-Zero 在同一个预训练起点上经历了多次强化学习更新，数学成绩随之提高。如果只向本篇的预测公式输入预训练计算量，所有这些 checkpoint 就会收到同一个预测值。要解释它们之间的差异，研究者还需要记录后训练的投入和评测时允许使用的资源。同样的道理也适用于第三篇讨论的训练语料变化。</p>
+<p>假设两个实验消耗的算力相同，数学语料占比却分别为 1% 和 20%。只以算力为输入的函数必然给出相同的预测，因为它没有收到能区分这两个实验的变量。这个例子解释了为什么一种方法在固定条件下预测得很好，遇到新的研究问题时仍然需要引入额外信息。</p>
+</section>
+<section class="practice" id="p08-use"><h3>实际应用与延伸讨论</h3>
+<h4>团队如何检验一条任务预测曲线能否用于决策</h4>
+<p>可以先固定评测题目、提示格式和答案判定规则，再用几个训练规模确定任务是否已经明显超过随机水平。然后用较低预算的观测拟合曲线，将现有最大规模留作检验。若多个训练规模可用，还可以把拟合截止点逐步提前，观察外推跨度扩大时预测误差如何变化。</p>
+<p>若团队真正需要比较两种数据方案，应当额外检查预测排名能否在相同规模的实测中重现。这与第七篇预测综合表现的问题互为补充。平均表现有助于评价整体趋势，单项预测则直接关系到某项具体能力是否达到要求。当训练数据或推理方式发生变化时，两类关系都有必要重新核验。</p>
+</section>
+<section id="p08-index"><h3>原文阅读索引</h3><div class="refs">
+<a href="papers/08_Downstream_Metrics_2512.08894.pdf#page=4" target="_blank"><b>第 4 页</b><span>第 3.1 节给出了架构、优化器和训练语料的组成。</span></a>
+<a href="papers/08_Downstream_Metrics_2512.08894.pdf#page=5" target="_blank"><b>第 5 页</b><span>公式（2）和（3）介绍了准确率变换与随机基线的估计方式。</span></a>
+<a href="papers/08_Downstream_Metrics_2512.08894.pdf#page=6" target="_blank"><b>第 6 页</b><span>图 3 展示了推理时增加尝试次数后，任务成绩怎样随预训练规模改变。</span></a>
+<a href="papers/08_Downstream_Metrics_2512.08894.pdf#page=7" target="_blank"><b>第 7 页</b><span>表 3 列出各项任务的预测误差，第 4.1 节说明了拟合样本的筛选条件。</span></a>
+<a href="papers/08_Downstream_Metrics_2512.08894.pdf#page=8" target="_blank"><b>第 8 页</b><span>第 4.3 节定义了两种经由损失预测准确率的方法。</span></a>
+<a href="papers/08_Downstream_Metrics_2512.08894.pdf#page=9" target="_blank"><b>第 9 页</b><span>图 4 和表 4 对比了拟合阶段的相关性与留出数据上的预测误差。</span></a>
+<a href="papers/08_Downstream_Metrics_2512.08894.pdf#page=10" target="_blank"><b>第 10 页</b><span>图 5 和图 6 展示了预测方法及训练数据变化带来的影响。</span></a>
+</div></section>
+<section class="chapter-part" id="p08-review"><h3>自测与推理</h3>
+<p>一项四选一任务的随机基线为 25%，模型准确率从 40% 提高到 55%。归一化得分提高了多少？这和原始准确率提高了多少有什么区别？</p>
+<details><summary>展开参考解答</summary>
+<p>原始准确率相差 15 个百分点。归一化后，两个得分分别是 0.20 和 0.40，相差 0.20。后一个差值以从随机水平到满分之间的 75 个百分点为分母，描述了剩余可提升空间中实现了多少进展。读表时要先确认作者使用了哪一种刻度。</p>
+</details>
+</section>
+<nav><a href="#intro">回到入门词表 ↑</a><a href="#p09">下一篇 · 答题机会与成功率 →</a></nav></article><article id="p09"><div class="k">09　生成式任务的评测方法</div><h2>允许模型多次作答以后，生成任务的缩放规律会怎样变化？</h2><div class="meta">Pretraining Scaling Laws for Generative Evaluations of Language Models<br/>Schaeffer 等 · ICLR 2026　<a href="papers/09_Generative_Evaluations_2509.24012.pdf" target="_blank">本地 PDF ↗</a>　<a href="https://arxiv.org/abs/2509.24012" target="_blank">arXiv ↗</a></div><nav aria-label="本篇目录" class="subnav"><a href="#p09-motive">研究动机</a><a href="#p09-result">论文结论</a><a href="#p09-method">研究方法</a><a href="#p09-figure">原图解读</a><a href="#p09-use">实际应用</a><a href="#p09-index">页码索引</a><a href="#p09-review">自测题</a></nav>
+<div class="paper-overview">
+<section class="chapter-part" id="p09-motive"><h3>研究动机</h3>
+<p>评价选择题时，研究者通常要求模型从几个固定选项中选出最可能的一个。评价数学解答或计算机程序时，模型可以生成许多形式不同的答案。同一个模型第一次生成的程序可能遗漏了一种边界条件，下一次生成的版本却可能通过全部测试。因此，研究者在比较模型规模之前，还要明确每道题允许模型尝试多少次。</p>
+<p>这会给预训练研究带来一个新的变量。若两个模型的预训练计算量不同，而且评测时允许的尝试次数也不同，最终通过率的差异就同时包含训练和推理两方面的影响。Schaeffer 等人希望将每道题的尝试次数 k 明确纳入 scaling law，研究它如何改变可观察到的成绩、拟合出的公式参数，以及从小模型预测大模型表现的可靠程度。</p>
+<small><a href="papers/09_Generative_Evaluations_2509.24012.pdf#page=2" target="_blank">图 1、第 2 节 · PDF 第 2 页 ↗</a></small>
+</section>
+<section class="chapter-part" id="p09-result"><h3>论文结论</h3>
+<p>在 Pythia 模型家族的两套数学生成任务上，允许的尝试次数会改变预训练计算量与通过率之间的关系。仅使用预训练计算量、分别使用参数量与 token 数、使用标准解答的对数似然，这三种方法对最大模型的总体预测表现相近。标准解答似然方法的拟合参数在更大的计算跨度内保持稳定，但它在不同 k 下的预测误差仍会变化。</p>
+<small><a href="papers/09_Generative_Evaluations_2509.24012.pdf#page=4" target="_blank">图 3 · PDF 第 4 页 ↗</a>　<a href="papers/09_Generative_Evaluations_2509.24012.pdf#page=8" target="_blank">图 7、第 5.2 节 · PDF 第 8 页 ↗</a></small>
+</section>
+</div>
+<section class="chapter-part" id="p09-method"><h3>怎样从一道题的正确概率理解 pass@k</h3>
+<p>假设模型对某一道题独立采样，每次答对的概率为 p，那么连续 k 次都答错的概率就是 (1−p)<sup>k</sup>。将这个概率从 1 中减去，便得到至少有一次回答正确的概率。</p>
+<div class="eq">pass@k = 1 − (1 − p)<sup>k</sup></div>
+<p>如果 p 为 0.2，尝试一次的成功概率为 20%，尝试三次约为 48.8%，尝试八次约为 83.2%。在这个假设中，模型参数和每次采样的分布始终相同。通过率上升的原因是研究者允许模型从同一分布中抽取更多次答案。这也是比较生成模型时必须报告 k 的原因。</p>
+<div class="lab"><h3>尝试次数怎样影响单题成功概率？</h3><label>单题尝试次数<input id="r9" max="20" min="1" type="range" value="3"/></label><output id="o9"></output><small>算例假定每次作答相互独立，单次作答的成功概率保持在 20%。</small></div>
+<p>真实试卷上的题目难度各异。假设第一套试卷有两道题，模型一道必对、一道必错。第二套也有两道题，模型在每道题上都有一半概率答对。两套试卷的平均单次正确率都是 50%。允许两次独立尝试以后，第一套的平均通过率仍为 50%，第二套则上升到 75%。研究者因此需要先估计每道题的通过率，再对整套题取平均。仅有整套题的平均 pass@1，通常无法恢复 pass@k。</p>
+</section>
+<section class="chapter-part" id="p09-section4"><h3>论文如何从有限样本估计通过率</h3>
+<p>实际进行评测时，研究者并不知道每道题对应的真实概率 p。假设对某道题采集了 n 份答案，其中有 c 份正确。如果从这批答案中等概率地选出 k 份，那么选出的答案全部错误的组合数为 C(n−c,k)，所有可能的选法共有 C(n,k) 种。这里的 C 表示组合数。论文采用的估计方式可以写成下式。</p>
+<div class="eq">估计的单题通过率 = 1 − C(n−c,k) / C(n,k)</div>
+<p>例如，研究者取得了五份答案，其中两份正确。随机选两份一共有十种组合，选中两份错误答案有三种，因此估计的 pass@2 为 70%。这个计算利用了整批样本中的所有可能组合。直接将样本正确率 2/5 代入已知 p 的公式会得到 64%，两种算法在有限样本下存在差异。论文第 3 页先定义单题估计量，再对题目取平均，读者可以用这组小数字核对公式。</p>
+<p>作者选取了参数量从 1400 万到 120 亿的八种 Pythia 模型，考察它们在训练过程中保存的多个 checkpoint。研究者从 GSM8K 和 MATH 各随机抽取 128 道题，固定生成算法和采样温度，改变每道题的尝试次数。这样的设计便于研究 k 的独立影响，也意味着结论仍需在更多模型家族、任务和采样策略上验证。</p>
+</section>
+<section class="chapter-part" id="p09-section5"><h3>三种预测方法各自需要哪些信息</h3>
+<p>第一种方法只需要预训练计算量 C。作者对整套题的平均通过率取负对数，再用一个带常数项的幂律拟合。为了写清计算量与尝试次数如何共同影响结果，可以将其写成下面的形式。</p>
+<div class="eq">−log(pass@k) = E₀(k) + C₀(k)/C<sup>α(k)</sup></div>
+<p>通过率越高，左侧的值越接近零。右侧的常数项、比例系数和增长指数都允许随 k 改变。图 2 中，随着 k 从 1 增加到一万，GSM8K 上拟合出的指数大致从 0.15 增至 0.30。可见，即便研究者使用了相同的预训练模型，评测规则仍然会影响估计出的 scaling 指数。</p>
+<p>第二种方法分别输入参数量与训练 token 数。两种配方可能消耗相同的总算力，却分别侧重于增加模型容量或延长训练。将两个变量分开后，公式就能描述这种差异。第三种方法则把标准解答提供给模型，并测量模型为这串正确 token 分配的概率。按照第 7 页的式（5）和式（6），作者先求出模型在给定各道题目时为完整参考解答分配的条件概率，再对这些概率求算术平均，最后取平均值的负对数。这个指标反映了模型为参考解答分配了多少概率。即使模型能够用另一种方法答对题目，它也可能给这份特定的解答分配很低的概率。</p>
+</section>
+<section class="chapter-part" id="p09-figure"><h3>图 3 如何检验在多远的范围内还能做出可靠预测</h3>
+<figure class="paper-figure"><a href="figures/09_figure_3.png" target="_blank"><img alt="第 09 篇论文原图 · Figure 3，见 PDF 第 4 页" height="801" loading="lazy" src="figures/09_figure_3.png" width="1251"/></a><figcaption>第 09 篇论文原图 · Figure 3 · <a href="papers/09_Generative_Evaluations_2509.24012.pdf#page=4" target="_blank">PDF 第 4 页与原图注</a> · 点击图可放大</figcaption></figure>
+<p>作者把预训练计算量最大的模型当作目标，再逐步限制拟合阶段可以看到的最大计算量。图 3 的横轴表示拟合上限与目标模型训练计算量之比。若横坐标为 0.01，表示拟合阶段最大的训练预算只有目标预算的百分之一。横坐标越接近 1，预测所跨越的距离越短。</p>
+<p>左上角衡量的是目标模型负对数通过率的相对预测误差，其余三幅子图记录不同拟合系数怎样随可用数据改变。在 GSM8K 的这组实验中，当 k 为 1 或 100 时，作者观察到较可靠的纯算力预测通常需要接近目标约两个数量级以内的训练记录。当 k 增至一万时，这一范围约缩短到一个半数量级。这些范围是本次回测的经验结果。</p>
+<p>将它与第 8 页图 7 对读，可以看到参考答案似然方法的系数在更远的范围内就相对稳定。然而，公式系数是否保持稳定与最终预测值偏离真实值多少，是两项可以分别测量的性质。不同系数有时会相互补偿，产生相近的预测值。作者比较三种方法时同时报告了这两个方面。</p>
+</section>
+<section class="chapter-part" id="p09-section7"><h3>为什么这项研究最终又回到了 Chinchilla</h3>
+<p>在第 6 节中，作者从包含参数量和训练量的公式出发，固定尝试次数与总预训练算力，再寻找通过率最高的参数和数据组合。对每个计算预算都完成这一步优化，便得到只依赖计算量的最优曲线。这与第一篇从多条等算力曲线的最低点估计最优模型规模很相似，只是评价目标变成了生成任务的通过率。</p>
+<p>这项推导还说明，当某个具体模型偏离最优配比时，它可能低于同算力下的最佳可达表现。第 9 页图 8 将这种损失换算成相对有效算力。读者在使用只含 C 的曲线时，可以进一步核对被预测模型的训练配比是否接近建立曲线时所依赖的条件。</p>
+</section>
+<section class="chapter-part" id="p09-section8"><h3>多次采样与延长单次推理有什么区别</h3>
+<p>在本文的实验里，研究者固定了生成规则，通过增加每道题的独立尝试次数来研究推理阶段的计算投入。另一种常见做法是允许同一次回答生成更多 token，让模型在同一个上下文中检验前面的推理，发现问题后继续修改。后一种做法会改变每次回答本身的成功概率，前面关于独立采样的简单公式无法直接描述这个过程。</p>
+<p>若要比较两种做法，可以为每道题规定相同的生成 token 总预算，分别允许一次较长的解答和多次较短的解答，再把答案选择过程的计算量计入开销。这样的对照能帮助研究者区分长推理、重复采样与答案选择带来的收益。本文提供了研究重复采样的基础，完整的策略比较还需要额外实验。</p>
+</section>
+<section class="practice" id="p09-use"><h3>实际应用与延伸讨论</h3>
+<h4>编程助手怎样判断增加采样次数是否划算</h4>
+<p>如果一个程序生成系统具有可靠的自动测试，它可以先生成若干个候选，再筛出通过测试的版本。团队可以在同一批题目上记录 pass@1、pass@4 和 pass@8，并同时测量生成与执行测试的时间。如果从四次到八次的提升很小，就可以把额外推理资源留给较难的请求。</p>
+<p>真实系统还要解决候选答案的选择问题。若某个程序能通过公开样例，却无法通过隐藏测试，系统可能保留错误答案并丢弃正确答案。此时应当同时报告候选集合中存在正确答案的比例，以及经过实际选择流程后交付正确答案的比例。两者之间的差距有助于判断下一步应该改善生成过程还是验证过程。</p>
+</section>
+<section id="p09-index"><h3>原文阅读索引</h3><div class="refs">
+<a href="papers/09_Generative_Evaluations_2509.24012.pdf#page=2" target="_blank"><b>第 2 页</b><span>图 1 展示了不同作答次数下的生成表现，第 2 节说明了模型选择依据。</span></a>
+<a href="papers/09_Generative_Evaluations_2509.24012.pdf#page=3" target="_blank"><b>第 3 页</b><span>公式（1）和（2）定义了单题通过率估计量及整套试题的平均方式。</span></a>
+<a href="papers/09_Generative_Evaluations_2509.24012.pdf#page=4" target="_blank"><b>第 4 页</b><span>图 3 展示了回测过程，公式（3）说明了 k 如何进入计算量模型。</span></a>
+<a href="papers/09_Generative_Evaluations_2509.24012.pdf#page=6" target="_blank"><b>第 6 页</b><span>图 5 展示了按参数量和训练 token 数预测目标模型的回测结果。</span></a>
+<a href="papers/09_Generative_Evaluations_2509.24012.pdf#page=8" target="_blank"><b>第 8 页</b><span>图 7 检验了参考答案似然法在不同外推跨度下的稳定性。</span></a>
+<a href="papers/09_Generative_Evaluations_2509.24012.pdf#page=9" target="_blank"><b>第 9 页</b><span>图 8 描述了偏离最优训练配比的代价。</span></a>
+<a href="papers/09_Generative_Evaluations_2509.24012.pdf#page=10" target="_blank"><b>第 10 页</b><span>作者讨论了单一模型家族对实验结论适用范围的影响。</span></a>
+</div></section>
+<section class="chapter-part" id="p09-review"><h3>自测与推理</h3>
+<p>如果一个代码助手的 pass@8 为 80%，能否预计每 100 位用户中有 80 位会在第一次看到正确程序？</p>
+<details><summary>展开参考解答</summary>
+<p>pass@8 描述八个候选中至少有一个正确答案的概率。要推算用户第一次收到正确程序的比例，还需要知道系统实际生成多少候选、如何选择答案、能否验证正确性，以及用户题目是否与评测题接近。如果用户只得到第一次生成的结果，更相关的指标是相同条件下的 pass@1。</p>
+</details>
+</section>
+<nav><a href="#intro">回到入门词表 ↑</a><a href="#p10">下一篇 · 能力边界会变吗 →</a></nav></article><article id="p10"><div class="k">10　能力边界的跨时间检验</div><h2>同样的预训练算力，下一代模型能够达到怎样的能力水平？</h2><div class="meta">Prescriptive Scaling Reveals the Evolution of Language Model Capabilities<br/>Zhang 等 · ICML 2026　<a href="papers/10_Prescriptive_Scaling_2602.15327.pdf" target="_blank">本地 PDF ↗</a>　<a href="https://arxiv.org/abs/2602.15327" target="_blank">arXiv ↗</a></div><nav aria-label="本篇目录" class="subnav"><a href="#p10-motive">研究动机</a><a href="#p10-result">论文结论</a><a href="#p10-method">研究方法</a><a href="#p10-figure">原图解读</a><a href="#p10-use">实际应用</a><a href="#p10-index">页码索引</a><a href="#p10-review">自测题</a></nav>
+<div class="paper-overview">
+<section class="chapter-part" id="p10-motive"><h3>研究动机</h3>
+<p>前九篇大多从研究者能够控制的实验出发。团队知道模型怎样训练，也能决定使用哪些数据、保存哪些 checkpoint，以及允许模型在评测时尝试多少次。现实中的模型选择却常常发生在另一种条件下。开发者可以看到许多团队公布的模型和成绩，却很难获得每个模型完整的训练记录。来自同一个基础模型的多个版本，经过不同的后训练流程之后，最终表现也可能相差很大。</p>
+<p>假设一位开发者需要决定，为了达到某项数学能力，应该选择多大规模的基础模型。他既想了解目前同等预训练算力下表现靠前的模型已经能够达到什么水平，还想知道依据过去的经验制定下一年的计划是否合理。Zhang 等人据此提出 prescriptive scaling 的研究问题，试图估计在特定预训练预算和当时的后训练实践下，人们可以观察到怎样的高分水平，以及这一水平会如何随时间改变。</p>
+<small><a href="papers/10_Prescriptive_Scaling_2602.15327.pdf#page=2" target="_blank">表 1 · PDF 第 2 页 ↗</a></small>
+</section>
+<section class="chapter-part" id="p10-result"><h3>论文结论</h3>
+<p>作者在多个任务上观察到，给定相近的预训练计算量，表现较好的后训练模型形成了一条可以估计的能力边界。在论文所覆盖的时期内，BBH、GPQA、MMLU-Pro 和 MUSR 等任务的边界总体较为稳定。高难度数学任务 MATH Level 5 的边界则随时间明显上移，尤其是在预训练算力较高的区域。由此可见，旧一代模型提供的经验规律能否用于新一代模型，取决于所研究的任务以及评测所处的时间范围。</p>
+<small><a href="papers/10_Prescriptive_Scaling_2602.15327.pdf#page=5" target="_blank">图 1、第 3.1 节 · PDF 第 5 页 ↗</a>　<a href="papers/10_Prescriptive_Scaling_2602.15327.pdf#page=7" target="_blank">图 2 · PDF 第 7 页 ↗</a>　<a href="papers/10_Prescriptive_Scaling_2602.15327.pdf#page=8" target="_blank">图 4 · PDF 第 8 页 ↗</a></small>
+</section>
+</div>
+<section class="chapter-part" id="p10-method"><h3>怎样理解同等计算预算下的能力边界</h3>
+<p>设横轴为基础模型的预训练计算量，纵轴为后训练模型在某项测试上的准确率。由于多种后训练方法可以从同一个基础模型出发，同一横坐标附近会出现许多不同的成绩。研究者可以拟合平均成绩来描述典型模型，也可以研究靠近散点上方的成绩分布，估计表现优异的模型通常能够达到的水平。</p>
+<p>如果只取每个区间的最高分，单个偶然的异常值就可能明显改变结果。一个区间内可供比较的模型越多，出现极端最高分的机会通常也越多。作者因此使用条件分位数来刻画高分区域。以表 1 中使用的第 98 百分位为例，在给定的预训练计算量附近，理想的估计曲线应当使约 98% 的观测成绩落在它的下方或与它相等。</p>
+<div class="eq">q₀.₉₈(c) = 给定预训练计算量 c 时，任务成绩分布的第 98 百分位</div>
+<p>这里有两个需要分别理解的百分数。设某个预算下估计出的第 98 百分位为 0.54。0.54 对应的是任务准确率，0.98 描述这一成绩在同条件模型群体中所处的位置。举例来说，若有一百个具有相近预训练算力的模型，只有少数取得超过 54% 的成绩，那么 54% 就可能是一个合理的高分边界估计。它无法保证下一次独立训练一定能达到这个成绩。</p>
+</section>
+<section class="chapter-part" id="p10-section4"><h3>研究者如何拟合一条靠近高分区域的曲线</h3>
+<p>如果用普通平方误差拟合数据，研究者通常会得到靠近平均值的曲线。分位数回归对两个方向的误差赋予不同权重。假设希望估计第 98 百分位，当实测值高于预测曲线时，模型对边界的估计可能过低。在标准分位数损失中，这个方向的单位偏差权重为 0.98，而相反方向的权重为 0.02。两者相差 49 倍，因此最优曲线会向分布的高分区域移动。</p>
+<p>论文使用了经过平滑处理的分位数损失，并比较了按区间估计、样条函数以及 S 形函数等方法。S 形函数能够描述随着计算量增加，任务成绩起初改善较慢、中间阶段提高较快、随后增长趋缓的现象。这种形状给有限样本下的估计提供了约束。若实际技术变化改变了曲线形状，就需要通过后续数据检查旧模型是否仍然适用。</p>
+</section>
+<section class="chapter-part" id="p10-section5"><h3>为什么必须按照时间验证预测结果</h3>
+<p>如果把不同年份的模型随机打乱后再划分训练集和验证集，拟合阶段可能已经看到了采用新技术的模型。此时，即使预测误差很小，也很难判断团队能否仅凭早期信息预测未来。论文第 3.1 节按照时间将排行榜中的模型划分为四个时期，从截至 2024 年 6 月的早期样本，到 2025 年 1 至 3 月的第四期样本，分别进行三次相邻时期的滚动验证。</p>
+<p>每一次验证都只使用前一期数据拟合曲线，然后检查下一期的成绩分布。作者还把比较范围限制在两个时期共同覆盖的预训练算力区间。这样，如果后来模型经常超过旧曲线，就不能简单地将差异归结为后来样本包含了过去从未出现过的更高计算预算。它有助于把跨时间预测与跨规模外推分开考察。</p>
+</section>
+<section class="chapter-part" id="p10-figure"><h3>图 1 中哪些变化能够说明旧边界发生了移动</h3>
+<figure class="paper-figure"><a href="figures/10_figure_1.png" target="_blank"><img alt="第 10 篇论文原图 · Figure 1，见 PDF 第 5 页" height="684" loading="lazy" src="figures/10_figure_1.png" width="1476"/></a><figcaption>第 10 篇论文原图 · Figure 1 · <a href="papers/10_Prescriptive_Scaling_2602.15327.pdf#page=5" target="_blank">PDF 第 5 页与原图注</a> · 点击图可放大</figcaption></figure>
+<p>图 1 的上排展示 MMLU-Pro，下排展示 MATH Level 5。三列分别对应相邻时期的比较。每个点代表一个后训练模型，横轴记录基础模型的预训练 FLOPs，纵轴表示评测得分。蓝色和红色曲线分别反映前后两个时期的拟合结果。在同一个横坐标处比较两条线的高度，就能观察相近预训练算力所对应的高分水平是否改变。</p>
+<p>阅读数学任务时，尤其值得注意高算力一侧的曲线分离现象。如果后来模型只是使用了更多预训练算力，那么新增观测可能主要向原有曲线的右方延伸。若在重叠的横坐标范围内，后一期曲线仍然明显更高，就需要进一步考察训练数据、后训练方法、推理设置或模型样本构成等因素。仅凭图中的散点无法分离每一种因素的因果贡献。</p>
+<p>作者另外评测了约 2400 个没有进入原排行榜的开放权重模型。这批模型覆盖的时间范围为 2024 年 4 月至 2026 年 3 月。第 8 页图 4 将先前已出现的基础模型家族与新家族分开考察。多数任务上的领先表现仍大体符合已有估计，高难度数学题继续构成明显的例外。这种补充验证能够检查结论对排行榜所收录模型的依赖程度。</p>
+</section>
+<section class="chapter-part" id="p10-section7"><h3>这篇论文怎样处理评测成本和测试数据污染</h3>
+<p>研究者在第 4 节讨论了一个实际约束。完整运行多套评测同样需要计算预算，尤其在候选模型数量很大时。作者利用模型的算力范围和评测成本安排采样，同时考虑哪些位置有助于降低拟合曲线的不确定性，以及不同规模是否得到了充分覆盖。图 5 表明，在作者的实验中，使用约 20% 的评测预算便能获得接近全量数据拟合的边界估计。这一比例针对的是评测开销。</p>
+<p>数学成绩提高还可能引发另一种解释，即模型是否已经接触过公开试题。第 5.2 节利用 MATH-500 的表现作为参照，比较 AIME 2025 发布前后模型的相对表现。在两组成绩具有共同覆盖范围的 90 个样本里，作者估计出正向差异，但统计检验得到的 p 值约为 0.15。这项分析没有提供清晰的总体分数异常证据，同时也保留了小幅污染效应存在的可能性。理解这点有助于避免根据成绩变化直接推断训练过程。</p>
+</section>
+<section class="chapter-part" id="p10-section8"><h3>如何区分沿着同一条曲线增长与整条曲线发生移动</h3>
+<p>假设某项任务的旧模型在十个单位的预训练预算下得分为 60%，在四十个单位下得分为 75%。后来一个采用四十个单位训练的新模型也取得 75%，这与旧规律相容。若同一时期出现了一批只使用十个单位便接近 75% 的模型，那么在相同预训练预算附近，观察到的高分区域就发生了变化。此时研究者需要检查横轴没有记录的条件。</p>
+<p>例如，同样的基础模型可以使用新的指令微调数据，也可以在评测时获得更多生成机会。两种变化都可能抬高最终成绩。若有多个匹配的实验，可以固定基础模型，分别改变后训练流程和推理预算。若只有排行榜观测，就应把结论限定在高分区域发生变化这一层面。</p>
+</section>
+<section class="practice" id="p10-use"><h3>实际应用与延伸讨论</h3>
+<h4>怎样将这项研究用于比较中美两地发布的模型</h4>
+<p>若要讨论近期中美模型的能力扩展，可以先选定一个能够统一测试的任务，例如在同样的代码仓库中修复缺陷。研究者需要记录模型版本、评测日期、能使用的工具、允许的尝试次数、推理预算，以及最终是否通过相同的隐藏测试。掌握可靠的预训练计算量后，才适合进一步考察同等预训练算力下的高分边界怎样变化。</p>
+<p>如果某些模型只公布了 API 价格或调用延迟，依然可以研究在同等使用成本下哪类系统能完成更多任务。此时横轴已经变成用户实际支付的费用，所得曲线回答的是部署决策问题。预训练 FLOPs、每次调用的价格与用户等待时间各自有独立含义，只有明确记录量纲，才能判断自己在研究哪一种进步。</p>
+<p>第一篇通过控制计算预算寻找最优的模型与数据配比，第十篇则利用不同团队公开的结果，检验同等预算下的高分表现能否跨时间预测。两篇共享一个研究习惯，即在谈论规模增长之前先确定比较条件。当模型从文本预测扩展到带工具的长程任务时，这些条件还包括可用环境、反馈方式和允许纠错的次数。</p>
+</section>
+<section id="p10-index"><h3>原文阅读索引</h3><div class="refs">
+<a href="papers/10_Prescriptive_Scaling_2602.15327.pdf#page=2" target="_blank"><b>第 2 页</b><span>表 1 展示了给定计算量下各项任务的高分位数估计。</span></a>
+<a href="papers/10_Prescriptive_Scaling_2602.15327.pdf#page=4" target="_blank"><b>第 4 页</b><span>第 2 节解释了研究者为何选取条件分位数，并比较了不同的估计函数。</span></a>
+<a href="papers/10_Prescriptive_Scaling_2602.15327.pdf#page=5" target="_blank"><b>第 5 页</b><span>图 1 和第 3.1 节说明了研究者怎样按时间划分数据并检验迁移。</span></a>
+<a href="papers/10_Prescriptive_Scaling_2602.15327.pdf#page=6" target="_blank"><b>第 6 页</b><span>表 2 比较了多种函数在同一时期和下一时期的预测表现。</span></a>
+<a href="papers/10_Prescriptive_Scaling_2602.15327.pdf#page=7" target="_blank"><b>第 7 页</b><span>图 2 和图 3 展示了不同任务的时间变化与基础模型成绩的关系。</span></a>
+<a href="papers/10_Prescriptive_Scaling_2602.15327.pdf#page=8" target="_blank"><b>第 8 页</b><span>图 4 通过额外评测的模型检验了高难数学任务的边界变化。</span></a>
+<a href="papers/10_Prescriptive_Scaling_2602.15327.pdf#page=10" target="_blank"><b>第 10 页</b><span>图 5 报告了评测预算与边界估计误差之间的关系。</span></a>
+<a href="papers/10_Prescriptive_Scaling_2602.15327.pdf#page=12" target="_blank"><b>第 12 页</b><span>第 5.2 节考察了公开试题可能带来的数据污染。</span></a>
+</div></section>
+<section class="chapter-part" id="p10-review"><h3>自测与推理</h3>
+<p>如果某条曲线在旧时期能够覆盖约 98% 的模型，下一期却只能覆盖 85%，可以直接推算模型平均进步了 13 个百分点吗？</p>
+<details><summary>展开参考解答</summary>
+<p>覆盖率的变化反映了超过原有边界的模型比例。即使超过旧边界的模型只比它高出很少的分数，也可能引起明显的覆盖率变化。要估计成绩提高了多少，应在相同计算预算附近比较前后两期的成绩分布或分位数，并同时报告样本数量、评测条件和估计的不确定性。</p>
+</details>
+</section>
+<nav><a href="#intro">回到入门词表 ↑</a><a href="#end">回顾十篇 →</a></nav></article><footer id="end">
+<div class="k">综合讨论</div><h2>怎样判断一项缩放规律能否用于新的模型？</h2>
+<p>假设一个编程助手升级以后修复了更多缺陷。第一、二篇帮助我们估计扩大预训练预算可能带来的收益。第三篇提醒我们核对新旧语料的来源和构成。第四篇进一步说明，即使两个模型每处理一个 token 所用的算力相近，它们能够调用的专家和记忆容量也可能不同。</p>
+<p>第五至第七篇分别讨论了重复数据、强化学习和部署成本。比较两个系统时，可以先查清楚它们接触过多少不同的代码，训练期间是否能够利用测试结果获得反馈，部署时每次请求又允许执行多少计算。若三项条件同时改变，单看一次排行榜成绩就很难判断哪一项贡献最大。</p>
+<p>第八至第十篇将问题推进到具体能力。代码助手可能生成了一个包含正确补丁的候选集合，却未能选出这份补丁。它还可能在一套测试上表现良好，换到采用不同工具和评测规则的环境后出现困难。比较不同团队或不同年份的模型之前，应当明确每个系统被允许使用的资源，以及怎样判定一次任务是否成功。</p>
+<h3>如何把这些问题写进自己的阅读笔记</h3>
+<p>可以尝试用一个完整段落交代一篇论文的证据链。作者在什么条件下改变了哪些变量？他们根据哪一段规模范围内的观测建立了什么预测关系？哪些实验在拟合阶段被保留下来？目标规模上的误差有多大？如果要把结论用于另一个场景，还需要增加怎样的对照实验？</p>
+<details><summary>怎样检验增加算力能否提高智能体完成长任务的成功率？</summary><p>研究者可以先确定一批难度不同、验收条件明确的任务，统一工具权限、反馈方式和运行环境。在固定推理预算时比较不同训练规模的模型，再固定模型并改变推理预算，分别测量两种计算投入的作用。最后留出新的任务和更高的预算，检验预测是否仍然可靠。若现有资料只报告预训练损失，还需测量损失与完整任务成功率之间的关系。</p></details><a href="#intro">返回导读开头 ↑</a></footer></main>
+<script>
+function update(i) {
+    const value = Number(document.getElementById('r' + i).value);
+    const result = document.getElementById('o' + i);
+    if (i === 1) {
+        result.textContent = '预算增至原来的 ' + value + ' 倍时，参数量和训练 token 数分别增至原来的 ' + Math.sqrt(value).toFixed(2) + ' 倍。';
+    } else if (i === 2) {
+        result.textContent = '预算增至原来的 ' + value + ' 倍时，复现配置与调参配置建议的参数量分别增至原来的 ' + (value ** 0.835).toFixed(2) + ' 倍和 ' + (value ** 0.497).toFixed(2) + ' 倍。';
+    } else {
+        result.textContent = '每道题尝试 ' + value + ' 次时，至少成功一次的概率为 ' + ((1 - 0.8 ** value) * 100).toFixed(1) + '%。';
+    }
+}
+for (const i of [1, 2, 9]) {
+    update(i);
+    document.getElementById('r' + i).addEventListener('input', () => update(i));
+}
+if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            for (const link of document.querySelectorAll('aside a')) {
+                link.classList.toggle('active', link.hash === '#' + entry.target.id);
+            }
+        }
+    }, {rootMargin: '0px 0px -65% 0px'});
+    document.querySelectorAll('article, header').forEach(section => observer.observe(section));
+}
+</script></body></html>

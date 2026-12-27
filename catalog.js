@@ -11,6 +11,13 @@ const projects = [
     href: "courses/os/fork/index.html", cover: "assets/fork.svg"
   },
   {
+    section: "courses", subject: "人工智能", type: "精读导引",
+    title: "Scaling Law · 十篇论文精读导引",
+    summary: "从训练计算量到任务表现，逐篇拆解十篇缩放定律论文的动机、实验与图表。",
+    keywords: "Scaling Law 缩放定律 大语言模型 LLM 预训练 DeepSeek Chinchilla 计算量 论文精读 读书报告",
+    href: "courses/ai/scaling-law/index.html", cover: "assets/scaling-law.svg"
+  },
+  {
     section: "urban", subject: "站城一体化", type: "3D 模型",
     title: "月見台駅 · 站城一体模型",
     summary: "切换分层透视，从站台、站厅到街区，观察车站如何连接城市。",
